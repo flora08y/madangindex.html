@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>마당 - 학생자치회 포털</title>
+<script>
+window.addEventListener('error', function(e) {
+  var root = document.getElementById('root');
+  if(root && !root.dataset.loaded) {
+    document.body.innerHTML = '<div style="padding:2rem;font-family:monospace;background:#0d0d0d;color:#ff5c4a;min-height:100vh;white-space:pre-wrap;line-height:1.6"><h2 style="color:#fff;margin-bottom:1rem">⚠️ 오류</h2><div style="background:rgba(255,92,74,.1);padding:1rem;border-radius:6px;margin-bottom:1rem">'+(e.message||'알 수 없는 오류')+'</div><div style="color:#888;font-size:.85em">'+(e.filename||'')+(e.lineno?' (Line '+e.lineno+')':'')+'</div><div style="margin-top:1rem;color:#fff;font-family:sans-serif;font-size:.9em">Chrome 브라우저로 열어주세요. 인터넷 연결이 필요합니다 (React 라이브러리 로드용).</div></div>';
+  }
+});
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:#f5f2eb;color:#0d0d0d}
+@keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pp{from{opacity:0;transform:translateY(44px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.25}}
+.sp-el{border:2.5px solid rgba(255,255,255,.1);border-top-color:#00e5a0;border-radius:50%;animation:sp .7s linear infinite}
+.tkr{display:flex;gap:3rem;animation:tk 28s linear infinite;white-space:nowrap;min-width:max-content}
+.mal{animation:fu .28s ease}
+.tal{animation:pp .32s cubic-bezier(.34,1.56,.64,1)}
+.hu{transition:transform .22s,box-shadow .22s}.hu:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.hc{transition:transform .2s,box-shadow .2s}.hc:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.1)}
+.nb:hover{color:#fff!important;background:rgba(255,255,255,.08)!important}
+.sb:hover{color:#fff!important;background:rgba(255,255,255,.06)!important}
+.lb:hover{border-color:#ff5c4a!important;color:#ff5c4a!important}
+.rh:hover{background:rgba(0,0,0,.03)}
+.xb:hover{color:#ff5c4a!important}
+.fb:hover{border-color:#0d0d0d!important}
+.cch:hover{background:rgba(0,229,160,.08)!important}
+</style>
+</head>
+<body>
+<div id="root">
+  <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:#0d0d0d;color:#fff;font-family:sans-serif">
+    <div style="font-size:1.4rem;font-weight:900">MADANG</div>
+    <div style="color:rgba(255,255,255,.5);font-size:.9rem">로딩 중...</div>
+  </div>
+</div>
+<script>
+"use strict";
+const { useState, useEffect, useMemo } = React;
+// ══ DATA ═══════════════════════════════════════════════════════
+const CL = [
+    { k: "총학생회", n: "총학생회", e: "🏛️", c: "#00e5a0", bg: "#e4fff5", bd: "#c8ffe8", bt: "#006644", pw: "총학생회2026", s: "전체 학생 대표 기구", slogan: "함께 만드는 우리 학교, 함께 빛나는 우리 모두", desc: "학생들의 목소리를 모아 학교를 더 나은 곳으로 만들어갑니다. 모든 자치 기구의 중심에서 학생 자치의 가치를 실현합니다." },
+    { k: "1학년", n: "1학년 학생회", e: "🌱", c: "#ff5c4a", bg: "#fff0ee", bd: "#ffd8d4", bt: "#b32010", pw: "1학년2026", s: "1학년 자치 기구", slogan: "설렘으로 시작하는 첫 발걸음", desc: "새로운 환경에 적응하는 1학년 친구들이 즐겁게 학교 생활을 시작할 수 있도록 돕습니다." },
+    { k: "2학년", n: "2학년 학생회", e: "🌿", c: "#3b9eff", bg: "#eef4ff", bd: "#cce0ff", bt: "#004499", pw: "2학년2026", s: "2학년 자치 기구", slogan: "더 깊이, 더 단단하게", desc: "학교 생활의 중심에서 활기를 만들어내는 2학년. 다양한 활동으로 추억을 쌓아갑니다." },
+    { k: "3학년", n: "3학년 학생회", e: "🌳", c: "#f5c842", bg: "#fffbe5", bd: "#fff0b0", bt: "#806000", pw: "3학년2026", s: "3학년 자치 기구", slogan: "마지막 페이지를 가장 빛나게", desc: "학교에서의 마지막 해를 의미 있게 보낼 수 있도록 3학년만의 특별한 시간을 만들어갑니다." },
+    { k: "일생", n: "일생", e: "☀️", c: "#b48fff", bg: "#f4eeff", bd: "#e0ccff", bt: "#6020b0", pw: "일생2026", s: "일상생활위원회", slogan: "매일이 더 좋아지는 학교생활", desc: "교복, 두발, 휴대폰 등 학생들의 일상과 직결된 규정을 함께 논의하고 개선해갑니다." },
+    { k: "공간위", n: "공간위", e: "🏗️", c: "#ff9e3b", bg: "#fff4e4", bd: "#ffddb0", bt: "#944800", pw: "공간위2026", s: "공간위원회", slogan: "공간이 바뀌면 학교가 바뀐다", desc: "교실, 휴게실, 도서관 등 학교의 모든 공간을 학생들이 더 편하게 사용할 수 있도록 개선합니다." },
+    { k: "식문위", n: "식문위", e: "🍱", c: "#ff6fb0", bg: "#fff0f7", bd: "#ffcce8", bt: "#990048", pw: "식문위2026", s: "식문화위원회", slogan: "맛있는 학교, 건강한 식탁", desc: "급식 메뉴, 매점, 식생활 환경을 학생들의 의견을 반영해 더 좋게 만들어갑니다." },
+];
+const AK = "__admin__";
+const APW = "Madang@Admin2026";
+const ST = {
+    "검토중": { dot: "#ffa500", bg: "#fff3d0", tc: "#7a5000" },
+    "진행중": { dot: "#3b9eff", bg: "#daeeff", tc: "#004488" },
+    "답변완료": { dot: "#00c886", bg: "#ccf5e4", tc: "#005533" },
+};
+const WD = ["일", "월", "화", "수", "목", "금", "토"];
+const TODAY = new Date().toISOString().slice(0, 10);
+const INIT = { activities: {}, proposals: {}, notices: {}, passwords: {}, events: {}, adminPw: "", councilInfo: {} };
+const gc = k => CL.find(c => c.k === k) || CL[0];
+const fdate = d => `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+const toISO = d => d.toISOString().slice(0, 10);
+// ══ STORAGE ════════════════════════════════════════════════════
+function dbLoad() {
+    try {
+        const r = localStorage.getItem("mg_v1");
+        if (!r)
+            return Object.assign({}, INIT);
+        return Object.assign(Object.assign({}, INIT), JSON.parse(r));
+    }
+    catch (_a) {
+        return Object.assign({}, INIT);
+    }
+}
+function dbSave(d) {
+    try {
+        localStorage.setItem("mg_v1", JSON.stringify(d));
+        return true;
+    }
+    catch (_a) {
+        return false;
+    }
+}
+// ══ STYLES ═════════════════════════════════════════════════════
+const sLI = { background: "#fafafa", border: "1.5px solid rgba(13,13,13,.12)", color: "#0d0d0d", borderRadius: 6, fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".83rem", padding: ".65rem .95rem", outline: "none", width: "100%" };
+const sLS = Object.assign(Object.assign({}, sLI), { cursor: "pointer" });
+const sDI = { background: "rgba(255,255,255,.08)", border: "1.5px solid rgba(255,255,255,.12)", color: "#fff", borderRadius: 6, fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".83rem", padding: ".7rem 1rem", outline: "none", width: "100%" };
+const sDS = Object.assign(Object.assign({}, sDI), { cursor: "pointer" });
+const GCSS = `
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Bebas+Neue&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+@keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pp{from{opacity:0;transform:translateY(44px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.25}}
+.sp-el{border:2.5px solid rgba(255,255,255,.1);border-top-color:#00e5a0;border-radius:50%;animation:sp .7s linear infinite}
+.tkr{display:flex;gap:3rem;animation:tk 28s linear infinite;white-space:nowrap;min-width:max-content}
+.mal{animation:fu .28s ease}
+.tal{animation:pp .32s cubic-bezier(.34,1.56,.64,1)}
+.hu{transition:transform .22s,box-shadow .22s}.hu:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.hc{transition:transform .2s,box-shadow .2s}.hc:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.1)}
+.nb:hover{color:#fff!important;background:rgba(255,255,255,.08)!important}
+.sb:hover{color:#fff!important;background:rgba(255,255,255,.06)!important}
+.lb:hover{border-color:#ff5c4a!important;color:#ff5c4a!important}
+.rh:hover{background:rgba(0,0,0,.03)}
+.xb:hover{color:#ff5c4a!important}
+.fb:hover{border-color:#0d0d0d!important}
+.cch:hover{background:rgba(0,229,160,.08)!important}
+`;
+// ══ SMALL PURE COMPONENTS ══════════════════════════════════════
+function Spin() { return React.createElement("div", { className: "sp-el", style: { width: 32, height: 32 } }); }
+function Tag({ children, color, bg }) { return React.createElement("span", { style: { fontSize: ".6rem", fontWeight: 700, padding: ".18rem .55rem", borderRadius: 100, background: bg || "rgba(0,0,0,.08)", color: color || "#333", letterSpacing: ".05em", whiteSpace: "nowrap" } }, children); }
+function SecHd({ tag, title, dark }) {
+    return React.createElement("div", { style: { marginBottom: "2.5rem", paddingBottom: "1rem", borderBottom: `2px solid ${dark ? "rgba(255,255,255,.15)" : "#0d0d0d"}` } },
+        React.createElement("div", { style: { fontSize: ".65rem", fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase", color: dark ? "rgba(255,255,255,.38)" : "#888", marginBottom: ".35rem" } }, tag),
+        React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2.8rem", lineHeight: 1, color: dark ? "#fff" : "#0d0d0d" } }, title));
+}
+function Card({ children, style = {} }) { return React.createElement("div", { style: Object.assign({ background: "#fff", border: "1.5px solid rgba(13,13,13,.1)", borderRadius: 10, padding: "1.5rem", marginBottom: "1.3rem" }, style) }, children); }
+function CardTitle({ children }) { return React.createElement("div", { style: { fontSize: ".88rem", fontWeight: 900, marginBottom: "1rem", paddingBottom: ".7rem", borderBottom: "1px solid rgba(13,13,13,.1)" } }, children); }
+function LFld({ label, children }) { return React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".3rem", marginBottom: ".8rem" } },
+    React.createElement("label", { style: { fontSize: ".63rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#888" } }, label),
+    children); }
+function DFld({ label, children }) { return React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".3rem", marginBottom: ".8rem" } },
+    React.createElement("label", { style: { fontSize: ".63rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "rgba(255,255,255,.38)" } }, label),
+    children); }
+function MFld({ label, children }) { return React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".3rem", marginBottom: ".8rem" } },
+    React.createElement("label", { style: { fontSize: ".63rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#666" } }, label),
+    children); }
+function LBtn({ children, onClick, admin }) { return React.createElement("button", { onClick: onClick, style: { background: admin ? "#7c3aed" : "#0d0d0d", color: "#fff", border: "none", borderRadius: 6, fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".82rem", fontWeight: 900, padding: ".72rem 1.6rem", cursor: "pointer" } }, children); }
+function ABadge() { return React.createElement("span", { style: { fontSize: ".58rem", fontWeight: 700, background: "rgba(124,58,237,.1)", color: "#7c3aed", padding: ".14rem .48rem", borderRadius: 3, verticalAlign: "middle", marginLeft: ".4rem" } }, "\uD83D\uDC51 \uCD1D\uAD00\uB9AC\uC790"); }
+function EmptyBox({ children }) { return React.createElement("div", { style: { padding: "2.5rem", textAlign: "center", color: "#888", fontSize: ".82rem", lineHeight: 1.8 } }, children); }
+function SdGrp({ children }) { return React.createElement("div", { style: { fontSize: ".6rem", fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "rgba(255,255,255,.28)", padding: ".75rem .4rem .35rem" } }, children); }
+function SdBtn({ children, active, onClick, adm }) { return React.createElement("button", { onClick: onClick, className: "sb", style: { display: "flex", alignItems: "center", gap: ".7rem", padding: ".72rem .88rem", borderRadius: 6, fontSize: ".78rem", fontWeight: 500, color: active ? "#fff" : adm ? "#c4a0ff" : "rgba(255,255,255,.45)", background: active ? "rgba(255,255,255,.1)" : "none", border: "none", width: "100%", textAlign: "left", fontFamily: "'Noto Sans KR',sans-serif", cursor: "pointer", transition: "background .15s,color .15s" } }, children); }
+function Ov({ onClose, wide, children }) { return React.createElement("div", { onClick: e => e.target === e.currentTarget && onClose(), style: { position: "fixed", inset: 0, zIndex: 200, background: "rgba(0,0,0,.65)", backdropFilter: "blur(5px)", display: "flex", alignItems: "center", justifyContent: "center" } },
+    React.createElement("div", { className: "mal", style: { background: "#fff", borderRadius: 14, width: "92%", maxWidth: wide ? 560 : 440, padding: "2.2rem", position: "relative", maxHeight: "90vh", overflowY: "auto" } },
+        React.createElement("button", { onClick: onClose, style: { position: "absolute", top: "1rem", right: "1.2rem", background: "none", border: "none", cursor: "pointer", fontSize: "1.2rem", color: "#888" } }, "\u2715"),
+        children)); }
+function FBar({ keys, active, onChange }) { return React.createElement("div", { style: { display: "flex", gap: ".5rem", flexWrap: "wrap", marginBottom: "1.2rem" } }, keys.map(k => { const c = k === "전체" ? null : gc(k); return React.createElement("button", { key: k, onClick: () => onChange(k), className: "fb", style: { fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".72rem", padding: ".38rem .88rem", borderRadius: 100, border: "1.5px solid", borderColor: active === k ? "#0d0d0d" : "rgba(13,13,13,.12)", background: active === k ? "#0d0d0d" : "#fff", color: active === k ? "#fff" : "#0d0d0d", cursor: "pointer", transition: "border-color .18s" } }, c ? c.e + " " + c.n : "전체"); })); }
+function PItem({ emoji, title, meta, onDel }) { return React.createElement("div", { style: { background: "#fff", border: "1.5px solid rgba(13,13,13,.1)", borderRadius: 8, padding: "1rem 1.2rem", display: "flex", alignItems: "center", gap: ".8rem", marginBottom: ".65rem" } },
+    React.createElement("div", { style: { fontSize: "1.25rem", flexShrink: 0 } }, emoji),
+    React.createElement("div", { style: { flex: 1, minWidth: 0 } },
+        React.createElement("div", { style: { fontSize: ".84rem", fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, title),
+        React.createElement("div", { style: { fontSize: ".65rem", color: "#888", marginTop: ".15rem" } }, meta)),
+    onDel && React.createElement("button", { onClick: onDel, className: "xb", style: { background: "none", border: "1.5px solid rgba(13,13,13,.12)", borderRadius: 4, padding: ".28rem .65rem", fontSize: ".68rem", fontWeight: 700, color: "#888", cursor: "pointer", fontFamily: "'Noto Sans KR',sans-serif", flexShrink: 0, transition: "all .18s" } }, "\uC0AD\uC81C")); }
+function NList({ notices, onDel, showCouncil }) { if (!notices.length)
+    return React.createElement(EmptyBox, null, "\uB4F1\uB85D\uB41C \uACF5\uC9C0\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4."); return React.createElement(React.Fragment, null,
+    notices.map(n => { const c = gc(n.council); return React.createElement("div", { key: n.id, style: { display: "flex", alignItems: "center", gap: ".7rem", padding: ".7rem .9rem", background: "#fafafa", border: "1.5px solid rgba(13,13,13,.08)", borderRadius: 6, marginBottom: ".5rem" } },
+        showCouncil && React.createElement("span", { style: { fontSize: ".63rem", fontWeight: 700, padding: ".12rem .45rem", borderRadius: 3, background: c.bd, color: c.bt, whiteSpace: "nowrap" } }, c.n),
+        React.createElement("span", { style: { flex: 1, fontSize: ".8rem" } }, n.text),
+        React.createElement("button", { onClick: () => onDel(n.id), className: "xb", style: { background: "none", border: "none", color: "#aaa", cursor: "pointer", fontSize: ".88rem", transition: "color .15s" } }, "\u2715")); }),
+    ">"); }
+function EvItem({ ev, onDel, showCouncil }) {
+    const c = gc(ev.council);
+    const [, mm, dd] = ev.date.split("-");
+    return React.createElement("div", { style: { display: "flex", alignItems: "center", gap: ".8rem", padding: ".7rem 0", borderBottom: "1px solid rgba(13,13,13,.06)" } },
+        React.createElement("div", { style: { background: c.c + "20", borderRadius: 6, padding: ".4rem .55rem", textAlign: "center", minWidth: 42, flexShrink: 0 } },
+            React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "1.1rem", color: c.bt, lineHeight: 1 } }, dd),
+            React.createElement("div", { style: { fontSize: ".56rem", fontWeight: 700, color: c.bt } },
+                mm,
+                "\uC6D4")),
+        React.createElement("div", { style: { flex: 1 } },
+            React.createElement("div", { style: { fontSize: ".84rem", fontWeight: 700 } }, ev.title),
+            React.createElement("div", { style: { fontSize: ".66rem", color: "#888", marginTop: ".1rem" } },
+                showCouncil && `${c.e} ${c.n}`,
+                ev.description && (showCouncil ? " · " : "") + ev.description)),
+        onDel && React.createElement("button", { onClick: () => onDel(ev.id), className: "xb", style: { background: "none", border: "none", color: "#bbb", cursor: "pointer", fontSize: ".88rem", transition: "color .15s" } }, "\u2715"));
+}
+function PropManager({ props, onSave, onDel, showCouncil }) {
+    const [drafts, setDrafts] = useState({});
+    if (!props.length)
+        return React.createElement(EmptyBox, null, "\uC811\uC218\uB41C \uC81C\uC548\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.");
+    return React.createElement(React.Fragment, null, props.map(p => {
+        const c = gc(p.target);
+        const s = ST[p.status] || ST["검토중"];
+        const dr = drafts[p.id] || { text: p.reply || "", status: p.status };
+        return React.createElement("div", { key: p.id, style: { background: "#fff", border: "1.5px solid rgba(13,13,13,.1)", borderRadius: 8, padding: "1.2rem", marginBottom: ".8rem" } },
+            React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: ".5rem" } },
+                React.createElement("div", { style: { fontSize: ".88rem", fontWeight: 700 } }, p.title),
+                React.createElement("div", { style: { display: "flex", alignItems: "center", gap: ".4rem" } },
+                    React.createElement("span", { style: { fontSize: ".62rem", fontWeight: 700, padding: ".15rem .5rem", borderRadius: 4, background: s.bg, color: s.tc } }, p.status),
+                    onDel && React.createElement("button", { onClick: () => onDel(p.id), className: "xb", style: { background: "none", border: "none", color: "#ccc", cursor: "pointer", fontSize: ".8rem", transition: "color .15s" } }, "\u2715"))),
+            React.createElement("div", { style: { fontSize: ".65rem", color: "#888", marginBottom: ".7rem" } },
+                p.date,
+                " \u00B7 ",
+                p.category,
+                showCouncil && React.createElement(React.Fragment, null,
+                    " \u00B7 ",
+                    React.createElement("strong", { style: { color: "#444" } }, c.n)),
+                onDel && (p.name || p.grade) && React.createElement(React.Fragment, null,
+                    " \u00B7 ",
+                    React.createElement("span", { style: { color: "#00a370", fontWeight: 700 } },
+                        p.name || "익명",
+                        p.grade && ` (${p.grade})`))),
+            React.createElement("div", { style: { fontSize: ".78rem", lineHeight: 1.7, color: "#444", padding: ".7rem", background: "#f8f8f8", borderRadius: 6, marginBottom: ".8rem" } }, p.content),
+            p.reply && React.createElement("div", { style: { padding: ".7rem .9rem", background: "#e6fff7", borderRadius: 6, borderLeft: "3px solid #00e5a0", fontSize: ".78rem", lineHeight: 1.7, marginBottom: ".8rem" } },
+                React.createElement("div", { style: { fontSize: ".58rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#888", marginBottom: ".25rem" } }, "\uB4F1\uB85D\uB41C \uB2F5\uBCC0"),
+                p.reply),
+            React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".5rem" } },
+                React.createElement("textarea", { rows: 3, value: dr.text, onChange: e => setDrafts(v => (Object.assign(Object.assign({}, v), { [p.id]: Object.assign(Object.assign({}, dr), { text: e.target.value }) }))), placeholder: "\uB2F5\uBCC0\uC744 \uC791\uC131\uD574\uC8FC\uC138\uC694...", style: { fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".8rem", padding: ".6rem .88rem", border: "1.5px solid rgba(13,13,13,.12)", borderRadius: 6, resize: "none", outline: "none", minHeight: 65 } }),
+                React.createElement("div", { style: { display: "flex", gap: ".6rem", alignItems: "center" } },
+                    React.createElement("select", { value: dr.status, onChange: e => setDrafts(v => (Object.assign(Object.assign({}, v), { [p.id]: Object.assign(Object.assign({}, dr), { status: e.target.value }) }))), style: { fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".72rem", padding: ".45rem .7rem", border: "1.5px solid rgba(13,13,13,.12)", borderRadius: 5, outline: "none", cursor: "pointer", background: "#fff" } }, ["검토중", "진행중", "답변완료"].map(o => React.createElement("option", { key: o }, o))),
+                    React.createElement("button", { onClick: () => onSave(p.id, dr.text, dr.status), style: { background: "#00e5a0", color: "#0d0d0d", border: "none", borderRadius: 5, fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".72rem", fontWeight: 900, padding: ".48rem .95rem", cursor: "pointer" } }, "\uC800\uC7A5"))));
+    }));
+}
+function PwEditor({ council, current, onSave }) {
+    const [v, setV] = useState(current);
+    return React.createElement("div", { style: { background: "#fff", border: "1.5px solid rgba(13,13,13,.1)", borderRadius: 8, padding: "1rem 1.2rem" } },
+        React.createElement("div", { style: { display: "flex", alignItems: "center", gap: ".55rem", marginBottom: ".65rem" } },
+            React.createElement("span", { style: { fontSize: "1rem" } }, council.e),
+            React.createElement("span", { style: { fontSize: ".84rem", fontWeight: 700 } }, council.n)),
+        React.createElement("div", { style: { display: "flex", gap: ".5rem" } },
+            React.createElement("input", { value: v, onChange: e => setV(e.target.value), style: Object.assign({ flex: 1 }, sLI), placeholder: "\uC0C8 \uBE44\uBC00\uBC88\uD638" }),
+            React.createElement("button", { onClick: () => onSave(council.k, v), style: { background: "#7c3aed", color: "#fff", border: "none", borderRadius: 5, fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".72rem", fontWeight: 900, padding: ".5rem .88rem", cursor: "pointer" } }, "\uC800\uC7A5")));
+}
+function IntroEditor({ council, current, onSave, admin }) {
+    const [slogan, setSlogan] = useState(current.slogan || council.slogan);
+    const [desc, setDesc] = useState(current.desc || council.desc);
+    const isCustom = !!(current.slogan || current.desc);
+    return React.createElement("div", { style: { background: "#fff", border: `1.5px solid ${admin ? "rgba(124,58,237,.2)" : "rgba(13,13,13,.1)"}`, borderRadius: 10, overflow: "hidden" } },
+        React.createElement("div", { style: { background: `linear-gradient(135deg, ${council.c} 0%, ${council.bt} 100%)`, padding: "1.5rem 1.6rem", position: "relative", overflow: "hidden" } },
+            React.createElement("div", { style: { position: "absolute", top: "-1rem", right: "-.5rem", fontSize: "6rem", opacity: .18, lineHeight: 1, pointerEvents: "none" } }, council.e),
+            React.createElement("div", { style: { position: "relative", zIndex: 2 } },
+                React.createElement("div", { style: { display: "flex", alignItems: "center", gap: ".5rem", marginBottom: ".4rem" } },
+                    React.createElement("span", { style: { fontSize: "1.2rem" } }, council.e),
+                    React.createElement("span", { style: { fontSize: ".88rem", fontWeight: 900, color: "#fff" } }, council.n),
+                    isCustom && React.createElement("span", { style: { fontSize: ".58rem", fontWeight: 700, background: "rgba(255,255,255,.25)", color: "#fff", padding: ".15rem .5rem", borderRadius: 100, marginLeft: ".3rem" } }, "\uB9DE\uCDA4 \uC124\uC815")),
+                React.createElement("div", { style: { fontSize: ".82rem", fontWeight: 700, color: "#fff", lineHeight: 1.4, marginBottom: ".25rem", textShadow: "0 1px 6px rgba(0,0,0,.15)" } },
+                    "\"",
+                    slogan,
+                    "\""),
+                React.createElement("div", { style: { fontSize: ".7rem", color: "rgba(255,255,255,.8)", lineHeight: 1.6, whiteSpace: "pre-wrap" } }, desc))),
+        React.createElement("div", { style: { padding: "1.2rem 1.4rem" } },
+            React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".3rem", marginBottom: ".8rem" } },
+                React.createElement("label", { style: { fontSize: ".63rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#888" } }, "\uC2AC\uB85C\uAC74 (\uD55C \uC904)"),
+                React.createElement("input", { value: slogan, onChange: e => setSlogan(e.target.value), maxLength: 50, placeholder: "\uAE30\uAD6C\uC758 \uC2AC\uB85C\uAC74\uC744 \uC785\uB825\uD558\uC138\uC694", style: sLI }),
+                React.createElement("div", { style: { fontSize: ".62rem", color: "#aaa", textAlign: "right" } },
+                    slogan.length,
+                    "/50")),
+            React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".3rem", marginBottom: "1rem" } },
+                React.createElement("label", { style: { fontSize: ".63rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#888" } }, "\uC18C\uAC1C\uAE00"),
+                React.createElement("textarea", { value: desc, onChange: e => setDesc(e.target.value), rows: 3, maxLength: 200, placeholder: "\uAE30\uAD6C\uB97C \uC18C\uAC1C\uD558\uB294 \uAE00\uC744 \uC801\uC5B4\uC8FC\uC138\uC694", style: Object.assign(Object.assign({}, sLI), { resize: "vertical", minHeight: 80 }) }),
+                React.createElement("div", { style: { fontSize: ".62rem", color: "#aaa", textAlign: "right" } },
+                    desc.length,
+                    "/200")),
+            React.createElement("div", { style: { display: "flex", gap: ".5rem", justifyContent: "flex-end" } },
+                isCustom && React.createElement("button", { onClick: () => { setSlogan(council.slogan); setDesc(council.desc); onSave(council.slogan, council.desc); }, style: { background: "none", border: "1.5px solid rgba(13,13,13,.12)", color: "#888", borderRadius: 6, fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".72rem", fontWeight: 700, padding: ".48rem 1rem", cursor: "pointer" } }, "\uAE30\uBCF8\uAC12\uC73C\uB85C"),
+                React.createElement("button", { onClick: () => onSave(slogan, desc), style: { background: admin ? "#7c3aed" : "#0d0d0d", color: "#fff", border: "none", borderRadius: 6, fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".75rem", fontWeight: 900, padding: ".55rem 1.3rem", cursor: "pointer" } }, "\uC800\uC7A5"))));
+}
+function AdminPwCard({ onSave }) {
+    const [cur, setCur] = useState("");
+    const [nxt, setNxt] = useState("");
+    const [nxt2, setNxt2] = useState("");
+    const [show, setShow] = useState(false);
+    const submit = () => { onSave(cur, nxt, nxt2); setCur(""); setNxt(""); setNxt2(""); };
+    return React.createElement("div", { style: { background: "linear-gradient(135deg,rgba(124,58,237,.06),rgba(124,58,237,.02))", border: "1.5px solid rgba(124,58,237,.25)", borderRadius: 10, padding: "1.5rem", marginBottom: "1rem" } },
+        React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem", paddingBottom: ".7rem", borderBottom: "1px solid rgba(124,58,237,.15)" } },
+            React.createElement("div", { style: { display: "flex", alignItems: "center", gap: ".6rem" } },
+                React.createElement("span", { style: { fontSize: "1.2rem" } }, "\uD83D\uDC51"),
+                React.createElement("span", { style: { fontSize: ".9rem", fontWeight: 900 } }, "\uCD1D\uAD00\uB9AC\uC790 \uBE44\uBC00\uBC88\uD638 \uBCC0\uACBD")),
+            React.createElement("button", { onClick: () => setShow(s => !s), style: { fontSize: ".72rem", fontWeight: 700, color: "#7c3aed", background: "rgba(124,58,237,.08)", border: "1px solid rgba(124,58,237,.2)", borderRadius: 5, padding: ".3rem .7rem", cursor: "pointer" } }, show ? "닫기 ↑" : "변경하기 ↓")),
+        !show && React.createElement("div", { style: { fontSize: ".78rem", color: "#888", lineHeight: 1.7 } },
+            "\uD604\uC7AC \uCD1D\uAD00\uB9AC\uC790 \uBE44\uBC00\uBC88\uD638\uB97C \uBCC0\uACBD\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+            React.createElement("br", null),
+            React.createElement("span", { style: { color: "#7c3aed", fontWeight: 700 } }, "\uBCC0\uACBD\uD558\uAE30"),
+            "\uB97C \uB20C\uB7EC \uC0C8 \uBE44\uBC00\uBC88\uD638\uB97C \uC124\uC815\uD558\uC138\uC694."),
+        show && React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".75rem" } },
+            React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".3rem" } },
+                React.createElement("label", { style: { fontSize: ".63rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#888" } }, "\uD604\uC7AC \uBE44\uBC00\uBC88\uD638"),
+                React.createElement("input", { type: "password", value: cur, onChange: e => setCur(e.target.value), placeholder: "\uD604\uC7AC \uBE44\uBC00\uBC88\uD638 \uC785\uB825", style: sLI })),
+            React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".75rem" } },
+                React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".3rem" } },
+                    React.createElement("label", { style: { fontSize: ".63rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#888" } }, "\uC0C8 \uBE44\uBC00\uBC88\uD638"),
+                    React.createElement("input", { type: "password", value: nxt, onChange: e => setNxt(e.target.value), placeholder: "6\uC790 \uC774\uC0C1", style: sLI })),
+                React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".3rem" } },
+                    React.createElement("label", { style: { fontSize: ".63rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#888" } }, "\uC0C8 \uBE44\uBC00\uBC88\uD638 \uD655\uC778"),
+                    React.createElement("input", { type: "password", value: nxt2, onChange: e => setNxt2(e.target.value), placeholder: "\uB2E4\uC2DC \uC785\uB825", style: sLI, onKeyDown: e => e.key === "Enter" && submit() }))),
+            nxt && nxt2 && nxt !== nxt2 && React.createElement("div", { style: { fontSize: ".72rem", color: "#ff5c4a" } }, "\u26A0 \uC0C8 \uBE44\uBC00\uBC88\uD638\uAC00 \uC77C\uCE58\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."),
+            React.createElement("button", { onClick: submit, style: { background: "#7c3aed", color: "#fff", border: "none", borderRadius: 6, fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".82rem", fontWeight: 900, padding: ".72rem", cursor: "pointer", alignSelf: "flex-start", padding: ".72rem 1.6rem" } }, "\uBE44\uBC00\uBC88\uD638 \uBCC0\uACBD \u2192")));
+}
+// ══ CALENDAR PAGE ══════════════════════════════════════════════
+function CalPage({ allEvents, upcoming }) {
+    const [calY, setCalY] = useState(new Date().getFullYear());
+    const [calM, setCalM] = useState(new Date().getMonth());
+    const [selD, setSelD] = useState(null);
+    const evByDate = useMemo(() => { const m = {}; allEvents.forEach(ev => (m[ev.date] = m[ev.date] || []).push(ev)); return m; }, [allEvents]);
+    const first = new Date(calY, calM, 1).getDay();
+    const total = new Date(calY, calM + 1, 0).getDate();
+    const mkiso = d => `${calY}-${String(calM + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const cells = [];
+    for (let i = 0; i < first; i++)
+        cells.push(null);
+    for (let d = 1; d <= total; d++)
+        cells.push(d);
+    const selEvs = selD ? (evByDate[mkiso(selD)] || []) : [];
+    return React.createElement("div", { style: { minHeight: "calc(100vh - 54px)", padding: "3rem", background: "#f5f2eb" } },
+        React.createElement("div", { style: { maxWidth: 1100, margin: "0 auto" } },
+            React.createElement(SecHd, { tag: "Shared Calendar", title: "\uACF5\uC720 \uCE98\uB9B0\uB354" }),
+            React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 310px", gap: "2rem", alignItems: "start" } },
+                React.createElement("div", { style: { background: "#fff", border: "1.5px solid rgba(13,13,13,.1)", borderRadius: 12, overflow: "hidden" } },
+                    React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "1.2rem 1.5rem", background: "#0d0d0d" } },
+                        React.createElement("button", { onClick: () => { if (calM === 0) {
+                                setCalM(11);
+                                setCalY(y => y - 1);
+                            }
+                            else
+                                setCalM(m => m - 1); setSelD(null); }, style: { background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.12)", color: "#fff", width: 32, height: 32, borderRadius: 6, cursor: "pointer", fontSize: "1.1rem", display: "flex", alignItems: "center", justifyContent: "center" } }, "\u2039"),
+                        React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "1.6rem", color: "#fff", letterSpacing: ".1em" } },
+                            calY,
+                            "\uB144 ",
+                            calM + 1,
+                            "\uC6D4"),
+                        React.createElement("button", { onClick: () => { if (calM === 11) {
+                                setCalM(0);
+                                setCalY(y => y + 1);
+                            }
+                            else
+                                setCalM(m => m + 1); setSelD(null); }, style: { background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.12)", color: "#fff", width: 32, height: 32, borderRadius: 6, cursor: "pointer", fontSize: "1.1rem", display: "flex", alignItems: "center", justifyContent: "center" } }, "\u203A")),
+                    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(7,1fr)", background: "rgba(13,13,13,.04)" } }, WD.map((d, i) => React.createElement("div", { key: d, style: { textAlign: "center", padding: ".65rem 0", fontSize: ".7rem", fontWeight: 700, color: i === 0 ? "#ff5c4a" : i === 6 ? "#3b9eff" : "#888" } }, d))),
+                    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 1, background: "rgba(13,13,13,.06)" } }, cells.map((d, i) => {
+                        const iso = d ? mkiso(d) : null;
+                        const devs = iso ? (evByDate[iso] || []) : [];
+                        const isToday = iso === TODAY, isSel = d === selD;
+                        const dow = d ? new Date(calY, calM, d).getDay() : 0;
+                        return React.createElement("div", { key: i, className: d ? "cch" : "", onClick: () => d && setSelD(d === selD ? null : d), style: { background: isSel ? "rgba(0,229,160,.18)" : isToday ? "rgba(0,229,160,.09)" : "#fff", minHeight: 72, padding: ".45rem", cursor: d ? "pointer" : "default", border: isSel ? "1.5px solid #00e5a0" : isToday ? "1.5px solid rgba(0,229,160,.4)" : "1.5px solid transparent", transition: "all .15s" } }, d && React.createElement(React.Fragment, null,
+                            React.createElement("div", { style: { fontSize: ".73rem", fontWeight: isSel || isToday ? 900 : 400, color: dow === 0 ? "#ff5c4a" : dow === 6 ? "#3b9eff" : isToday ? "#00a370" : "#0d0d0d", marginBottom: ".25rem" } }, d),
+                            React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 2 } },
+                                devs.slice(0, 3).map(ev => { const c = gc(ev.council); return React.createElement("div", { key: ev.id, style: { fontSize: ".56rem", fontWeight: 700, background: c.c + "20", color: c.bt, borderRadius: 3, padding: "1px 4px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, ev.title); }),
+                                devs.length > 3 && React.createElement("div", { style: { fontSize: ".52rem", color: "#888" } },
+                                    "+",
+                                    devs.length - 3,
+                                    "\uAC1C"))));
+                    })),
+                    React.createElement("div", { style: { padding: "1rem 1.5rem", borderTop: "1px solid rgba(13,13,13,.08)", display: "flex", flexWrap: "wrap", gap: ".55rem" } }, CL.map(c => React.createElement("div", { key: c.k, style: { display: "flex", alignItems: "center", gap: ".32rem", fontSize: ".62rem", color: "#666" } },
+                        React.createElement("div", { style: { width: 8, height: 8, borderRadius: "50%", background: c.c } }),
+                        c.n)))),
+                React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "1rem" } },
+                    selD && React.createElement("div", { style: { background: "#fff", border: "1.5px solid rgba(0,229,160,.35)", borderRadius: 10, padding: "1.2rem" } },
+                        React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "1.25rem", marginBottom: "1rem" } },
+                            calM + 1,
+                            "\uC6D4 ",
+                            selD,
+                            "\uC77C"),
+                        selEvs.length === 0 ? React.createElement("div", { style: { fontSize: ".8rem", color: "#888", textAlign: "center", padding: "1rem 0" } }, "\uB4F1\uB85D\uB41C \uC77C\uC815\uC774 \uC5C6\uC2B5\uB2C8\uB2E4")
+                            : selEvs.map(ev => {
+                                const c = gc(ev.council);
+                                return React.createElement("div", { key: ev.id, style: { display: "flex", gap: ".7rem", padding: ".65rem 0", borderBottom: "1px solid rgba(13,13,13,.06)" } },
+                                    React.createElement("div", { style: { width: 3, background: c.c, borderRadius: 2, flexShrink: 0, minHeight: 36 } }),
+                                    React.createElement("div", null,
+                                        React.createElement("div", { style: { fontSize: ".84rem", fontWeight: 700, marginBottom: ".18rem" } }, ev.title),
+                                        React.createElement("div", { style: { fontSize: ".66rem", color: "#888" } },
+                                            c.e,
+                                            " ",
+                                            c.n),
+                                        ev.description && React.createElement("div", { style: { fontSize: ".73rem", color: "#555", marginTop: ".2rem", lineHeight: 1.5 } }, ev.description)));
+                            })),
+                    React.createElement("div", { style: { background: "#fff", border: "1.5px solid rgba(13,13,13,.1)", borderRadius: 10, padding: "1.2rem" } },
+                        React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "1.2rem", marginBottom: "1rem" } }, "\uB2E4\uAC00\uC624\uB294 \uC77C\uC815"),
+                        upcoming.length === 0 ? React.createElement("div", { style: { fontSize: ".8rem", color: "#888" } }, "\uC608\uC815\uB41C \uC77C\uC815\uC774 \uC5C6\uC2B5\uB2C8\uB2E4")
+                            : upcoming.slice(0, 6).map(ev => {
+                                const c = gc(ev.council);
+                                const [, mm, dd] = ev.date.split("-");
+                                return React.createElement("div", { key: ev.id, style: { display: "flex", alignItems: "center", gap: ".75rem", padding: ".55rem 0", borderBottom: "1px solid rgba(13,13,13,.05)" } },
+                                    React.createElement("div", { style: { textAlign: "center", background: c.c + "20", borderRadius: 6, padding: ".4rem .5rem", minWidth: 40, flexShrink: 0 } },
+                                        React.createElement("div", { style: { fontSize: ".58rem", fontWeight: 700, color: c.bt } },
+                                            mm,
+                                            "\uC6D4"),
+                                        React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "1.15rem", color: c.bt, lineHeight: 1 } }, dd)),
+                                    React.createElement("div", null,
+                                        React.createElement("div", { style: { fontSize: ".82rem", fontWeight: 700 } }, ev.title),
+                                        React.createElement("div", { style: { fontSize: ".64rem", color: "#888" } },
+                                            c.e,
+                                            " ",
+                                            c.n)));
+                            }))))));
+}
+// ══ COUNCIL PAGE ═══════════════════════════════════════════════
+function CouncilPage({ councilKey, data, allActs, allProps, allNotice, allEvents, onOpenAct, onLike, onBack }) {
+    var _a;
+    const c = gc(councilKey);
+    const info = ((_a = data === null || data === void 0 ? void 0 : data.councilInfo) === null || _a === void 0 ? void 0 : _a[councilKey]) || {};
+    const slogan = info.slogan || c.slogan;
+    const description = info.desc || c.desc;
+    const cActs = useMemo(() => allActs.filter(a => a.council === councilKey), [allActs, councilKey]);
+    const cProps = useMemo(() => allProps.filter(p => p.target === councilKey), [allProps, councilKey]);
+    const cNotices = useMemo(() => allNotice.filter(n => n.council === councilKey), [allNotice, councilKey]);
+    const cEvents = useMemo(() => allEvents.filter(e => e.council === councilKey && e.date >= TODAY), [allEvents, councilKey]);
+    const recent3 = cActs.slice(0, 3);
+    const restActs = cActs.slice(3);
+    const totalLikes = cActs.reduce((sum, a) => sum + (a.likes || 0), 0);
+    const repliedProps = cProps.filter(p => p.status === "답변완료").length;
+    return React.createElement("div", null,
+        React.createElement("div", { style: { background: `linear-gradient(135deg, ${c.c} 0%, ${c.bt} 100%)`, padding: "5rem 3rem 4rem", position: "relative", overflow: "hidden" } },
+            React.createElement("div", { style: { position: "absolute", top: "-2rem", right: "-1rem", fontSize: "18rem", opacity: .15, lineHeight: 1, pointerEvents: "none" } }, c.e),
+            React.createElement("div", { style: { position: "relative", zIndex: 2, maxWidth: 1100, margin: "0 auto" } },
+                React.createElement("button", { onClick: onBack, style: { background: "rgba(255,255,255,.15)", border: "1px solid rgba(255,255,255,.25)", color: "#fff", fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".75rem", fontWeight: 700, padding: ".45rem 1rem", borderRadius: 100, cursor: "pointer", marginBottom: "1.5rem", backdropFilter: "blur(8px)" } }, "\u2190 \uC804\uCCB4 \uC790\uCE58\uD68C"),
+                React.createElement("div", { style: { fontSize: ".72rem", fontWeight: 700, letterSpacing: ".2em", color: "rgba(255,255,255,.8)", textTransform: "uppercase", marginBottom: ".8rem" } }, c.s),
+                React.createElement("h1", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "5.5rem", lineHeight: .95, color: "#fff", marginBottom: "1.2rem", letterSpacing: ".02em" } },
+                    c.e,
+                    " ",
+                    c.n),
+                React.createElement("p", { style: { fontSize: "1.4rem", fontWeight: 900, color: "#fff", marginBottom: "1rem", lineHeight: 1.4, textShadow: "0 2px 12px rgba(0,0,0,.15)" } },
+                    "\"",
+                    slogan,
+                    "\""),
+                React.createElement("p", { style: { fontSize: ".88rem", color: "rgba(255,255,255,.85)", lineHeight: 1.8, maxWidth: 560, marginBottom: "2rem", whiteSpace: "pre-wrap" } }, description),
+                React.createElement("div", { style: { display: "flex", gap: "1.2rem", flexWrap: "wrap" } }, [[cActs.length, "게시글"], [cEvents.length, "예정 일정"], [totalLikes, "받은 ♡"], [repliedProps, "답변 완료"]].map(([n, l]) => (React.createElement("div", { key: l, style: { background: "rgba(255,255,255,.15)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,.2)", borderRadius: 10, padding: "1rem 1.3rem", minWidth: 90 } },
+                    React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2rem", color: "#fff", lineHeight: 1 } }, n),
+                    React.createElement("div", { style: { fontSize: ".68rem", color: "rgba(255,255,255,.8)", letterSpacing: ".06em", marginTop: ".2rem" } }, l))))))),
+        cNotices.length > 0 && React.createElement("div", { style: { background: "#0d0d0d", padding: "1.2rem 3rem" } },
+            React.createElement("div", { style: { maxWidth: 1100, margin: "0 auto", display: "flex", alignItems: "flex-start", gap: "1.2rem", flexWrap: "wrap" } },
+                React.createElement("div", { style: { background: c.c, color: "#0d0d0d", fontSize: ".68rem", fontWeight: 900, letterSpacing: ".12em", padding: ".35rem 1rem", borderRadius: 4, flexShrink: 0 } }, "\uD83D\uDCE3 \uACF5\uC9C0"),
+                React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".5rem", flex: 1 } }, cNotices.map(n => React.createElement("div", { key: n.id, style: { fontSize: ".82rem", color: "rgba(255,255,255,.85)", lineHeight: 1.5 } }, n.text))))),
+        React.createElement("div", { style: { maxWidth: 1100, margin: "0 auto", padding: "4rem 3rem" } },
+            recent3.length > 0 && React.createElement("div", { style: { marginBottom: "4rem" } },
+                React.createElement("div", { style: { display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: "2rem", paddingBottom: "1rem", borderBottom: "2px solid #0d0d0d" } },
+                    React.createElement("div", null,
+                        React.createElement("div", { style: { fontSize: ".65rem", fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase", color: "#888", marginBottom: ".3rem" } }, "Featured"),
+                        React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2.4rem", lineHeight: 1 } }, "\uCD5C\uADFC \uC18C\uC2DD")),
+                    React.createElement("div", { style: { fontSize: ".75rem", color: c.bt, fontWeight: 700 } },
+                        c.n,
+                        "\uC758 \uD65C\uB3D9")),
+                React.createElement("div", { style: { display: "grid", gridTemplateColumns: recent3.length === 1 ? "1fr" : recent3.length === 2 ? "1fr 1fr" : "1.4fr 1fr 1fr", gap: "1rem" } }, recent3.map((a, i) => (React.createElement("div", { key: a.id, className: "hu", onClick: () => onOpenAct(a), style: { background: "#fff", border: "1.5px solid rgba(13,13,13,.1)", borderRadius: 12, overflow: "hidden", cursor: "pointer" } },
+                    React.createElement("div", { style: { height: i === 0 && recent3.length > 1 ? 180 : 140, background: c.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: i === 0 && recent3.length > 1 ? "4rem" : "2.8rem", position: "relative" } },
+                        c.e,
+                        React.createElement("div", { style: { position: "absolute", top: ".7rem", right: ".7rem", fontSize: ".62rem", fontWeight: 700, background: c.c, color: "#fff", padding: ".18rem .55rem", borderRadius: 100 } }, a.type)),
+                    React.createElement("div", { style: { padding: "1.1rem 1.2rem" } },
+                        React.createElement("div", { style: { fontSize: ".68rem", color: "#888", marginBottom: ".35rem" } }, a.date),
+                        React.createElement("div", { style: { fontSize: i === 0 && recent3.length > 1 ? "1.05rem" : ".9rem", fontWeight: 700, marginBottom: ".4rem", lineHeight: 1.4 } }, a.title),
+                        React.createElement("div", { style: { fontSize: ".76rem", color: "#555", lineHeight: 1.6, display: "-webkit-box", WebkitLineClamp: i === 0 && recent3.length > 1 ? 4 : 2, WebkitBoxOrient: "vertical", overflow: "hidden" } }, a.content)),
+                    React.createElement("div", { style: { padding: ".75rem 1.2rem", borderTop: "1px solid rgba(13,13,13,.08)", display: "flex", justifyContent: "space-between", alignItems: "center" } },
+                        React.createElement("span", { style: { fontSize: ".66rem", color: "#888", fontWeight: 500 } }, "\uC790\uC138\uD788 \uBCF4\uAE30 \u2192"),
+                        React.createElement("button", { onClick: e => { e.stopPropagation(); onLike(a.id); }, style: { fontSize: ".72rem", color: "#888", background: "none", border: "none", cursor: "pointer" } },
+                            "\u2661 ",
+                            a.likes || 0))))))),
+            React.createElement("div", { style: { display: "grid", gridTemplateColumns: cEvents.length > 0 ? "1fr 300px" : "1fr", gap: "2.5rem", alignItems: "start" } },
+                React.createElement("div", null,
+                    restActs.length > 0 && React.createElement("div", null,
+                        React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "1.6rem", letterSpacing: ".04em", marginBottom: "1.2rem", paddingBottom: ".7rem", borderBottom: "1.5px solid rgba(13,13,13,.15)" } }, "\uC804\uCCB4 \uAC8C\uC2DC\uAE00"),
+                        React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".6rem" } }, restActs.map(a => (React.createElement("div", { key: a.id, className: "rh", onClick: () => onOpenAct(a), style: { display: "flex", alignItems: "center", gap: "1rem", padding: ".9rem 1.1rem", background: "#fff", border: "1.5px solid rgba(13,13,13,.08)", borderRadius: 8, cursor: "pointer", transition: "all .2s" } },
+                            React.createElement("span", { style: { fontSize: ".62rem", fontWeight: 700, padding: ".18rem .55rem", borderRadius: 4, background: c.bd, color: c.bt, whiteSpace: "nowrap", flexShrink: 0 } }, a.type),
+                            React.createElement("div", { style: { flex: 1, minWidth: 0 } },
+                                React.createElement("div", { style: { fontSize: ".84rem", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, a.title),
+                                React.createElement("div", { style: { fontSize: ".66rem", color: "#888", marginTop: ".1rem" } }, a.date)),
+                            React.createElement("span", { style: { fontSize: ".72rem", color: "#888", flexShrink: 0 } },
+                                "\u2661 ",
+                                a.likes || 0)))))),
+                    cActs.length === 0 && React.createElement("div", { style: { padding: "4rem", textAlign: "center", color: "#888", fontSize: ".88rem", lineHeight: 1.8, background: "#fff", border: "1.5px dashed rgba(13,13,13,.15)", borderRadius: 10 } },
+                        React.createElement("div", { style: { fontSize: "2rem", marginBottom: ".5rem", opacity: .5 } }, c.e),
+                        "\uC544\uC9C1 \uB4F1\uB85D\uB41C \uAC8C\uC2DC\uAE00\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
+                        React.createElement("br", null),
+                        React.createElement("small", { style: { fontSize: ".75rem" } },
+                            c.n,
+                            " \uB2F4\uB2F9\uC790\uAC00 \uB85C\uADF8\uC778 \uD6C4 \uAC8C\uC2DC\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."))),
+                cEvents.length > 0 && React.createElement("div", null,
+                    React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "1.4rem", letterSpacing: ".04em", marginBottom: "1rem", paddingBottom: ".5rem", borderBottom: "1.5px solid rgba(13,13,13,.15)" } }, "\uB2E4\uAC00\uC624\uB294 \uC77C\uC815"),
+                    React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".6rem" } }, cEvents.slice(0, 5).map(ev => {
+                        const [, mm, dd] = ev.date.split("-");
+                        return React.createElement("div", { key: ev.id, style: { display: "flex", alignItems: "center", gap: ".7rem", padding: ".75rem", background: "#fff", border: "1.5px solid rgba(13,13,13,.08)", borderRadius: 8, borderLeft: `3px solid ${c.c}` } },
+                            React.createElement("div", { style: { background: c.bg, borderRadius: 6, padding: ".4rem .5rem", textAlign: "center", minWidth: 42, flexShrink: 0 } },
+                                React.createElement("div", { style: { fontSize: ".58rem", fontWeight: 700, color: c.bt } },
+                                    mm,
+                                    "\uC6D4"),
+                                React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "1.15rem", color: c.bt, lineHeight: 1 } }, dd)),
+                            React.createElement("div", { style: { flex: 1, minWidth: 0 } },
+                                React.createElement("div", { style: { fontSize: ".82rem", fontWeight: 700, lineHeight: 1.3 } }, ev.title),
+                                ev.description && React.createElement("div", { style: { fontSize: ".66rem", color: "#888", marginTop: ".15rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, ev.description)));
+                    }))))));
+}
+// ══ DASHBOARD ══════════════════════════════════════════════════
+function DashPage({ auth, data, persist, toast$, onLogout }) {
+    var _a;
+    const [tab, setTab] = useState(auth === AK ? "all-posts" : "post");
+    const [aActF, setAActF] = useState("전체");
+    const [aEvF, setAEvF] = useState("전체");
+    // post form
+    const [pTitle, setPTitle] = useState("");
+    const [pCont, setPCont] = useState("");
+    const [pType, setPType] = useState("공지");
+    const [pDate, setPDate] = useState(toISO(new Date()));
+    // notice
+    const [nTxt, setNTxt] = useState("");
+    const [anC, setAnC] = useState(CL[0].k);
+    const [anTxt, setAnTxt] = useState("");
+    // event
+    const [evT, setEvT] = useState("");
+    const [evD, setEvD] = useState(toISO(new Date()));
+    const [evDsc, setEvDsc] = useState("");
+    const [aEvC, setAEvC] = useState(CL[0].k);
+    const isAdmin = auth === AK;
+    const c = isAdmin ? null : gc(auth);
+    const allActs = useMemo(() => Object.values(data.activities || {}).sort((a, b) => b.ts - a.ts), [data.activities]);
+    const allProps = useMemo(() => Object.values(data.proposals || {}).sort((a, b) => b.ts - a.ts), [data.proposals]);
+    const allNotices = useMemo(() => Object.values(data.notices || {}), [data.notices]);
+    const allEvents = useMemo(() => Object.values(data.events || {}).sort((a, b) => a.date.localeCompare(b.date)), [data.events]);
+    const myActs = allActs.filter(a => a.council === auth);
+    const myProps = allProps.filter(p => p.target === auth);
+    const myNotices = allNotices.filter(n => n.council === auth);
+    const myEvents = allEvents.filter(e => e.council === auth);
+    const opPost = async () => {
+        if (!pTitle.trim() || !pCont.trim()) {
+            toast$("⚠️", "제목과 내용을 입력해주세요.");
+            return;
+        }
+        const id = "a" + Date.now();
+        await persist(Object.assign(Object.assign({}, data), { activities: Object.assign(Object.assign({}, data.activities), { [id]: { id, council: auth, title: pTitle.trim(), content: pCont.trim(), type: pType, date: pDate || fdate(new Date()), likes: 0, ts: Date.now() } }) }));
+        setPTitle("");
+        setPCont("");
+        toast$("✦", "게시글이 등록되었습니다!");
+    };
+    const opDelAct = async (id) => { if (!confirm("삭제할까요?"))
+        return; const a = Object.assign({}, data.activities); delete a[id]; await persist(Object.assign(Object.assign({}, data), { activities: a })); toast$("🗑️", "삭제됨"); };
+    const opReply = async (id, text, status) => { await persist(Object.assign(Object.assign({}, data), { proposals: Object.assign(Object.assign({}, data.proposals), { [id]: Object.assign(Object.assign({}, data.proposals[id]), { reply: text || "", status: status || "검토중" }) }) })); toast$("✅", "답변 저장됨"); };
+    const opDelProp = async (id) => { if (!confirm("삭제할까요?"))
+        return; const p = Object.assign({}, data.proposals); delete p[id]; await persist(Object.assign(Object.assign({}, data), { proposals: p })); toast$("🗑️", "삭제됨"); };
+    const opAddNotice = async (council, text, clr) => { if (!text.trim()) {
+        toast$("⚠️", "공지 내용을 입력해주세요.");
+        return;
+    } const id = "n" + Date.now(); await persist(Object.assign(Object.assign({}, data), { notices: Object.assign(Object.assign({}, data.notices), { [id]: { id, council, text: text.trim(), ts: Date.now() } }) })); clr(); toast$("📣", "공지 등록됨"); };
+    const opDelNotice = async (id) => { const n = Object.assign({}, data.notices); delete n[id]; await persist(Object.assign(Object.assign({}, data), { notices: n })); toast$("🗑️", "삭제됨"); };
+    const opAddEv = async (council) => { if (!evT.trim() || !evD) {
+        toast$("⚠️", "제목과 날짜를 입력해주세요.");
+        return;
+    } const id = "ev" + Date.now(); await persist(Object.assign(Object.assign({}, data), { events: Object.assign(Object.assign({}, data.events), { [id]: { id, council, title: evT.trim(), date: evD, description: evDsc.trim(), ts: Date.now() } }) })); setEvT(""); setEvDsc(""); toast$("📅", "일정 등록됨"); };
+    const opDelEv = async (id) => { if (!confirm("삭제할까요?"))
+        return; const e = Object.assign({}, data.events); delete e[id]; await persist(Object.assign(Object.assign({}, data), { events: e })); toast$("🗑️", "삭제됨"); };
+    const opSavePw = async (key, val) => { if (!val.trim())
+        return; await persist(Object.assign(Object.assign({}, data), { passwords: Object.assign(Object.assign({}, data.passwords), { [key]: val.trim() }) })); toast$("🔑", `${gc(key).n} 비밀번호 변경됨`); };
+    const opSaveInfo = async (key, slogan, desc) => {
+        const cur = data.councilInfo || {};
+        await persist(Object.assign(Object.assign({}, data), { councilInfo: Object.assign(Object.assign({}, cur), { [key]: { slogan: slogan.trim(), desc: desc.trim() } }) }));
+        toast$("✨", `${gc(key).n} 소개가 업데이트되었습니다!`);
+    };
+    const opSaveAdminPw = async (cur, nxt, nxt2) => {
+        const correctCur = data.adminPw || APW;
+        if (cur !== correctCur) {
+            toast$("❌", "현재 비밀번호가 올바르지 않습니다.");
+            return;
+        }
+        if (!nxt.trim() || nxt.length < 6) {
+            toast$("⚠️", "새 비밀번호를 6자 이상 입력해주세요.");
+            return;
+        }
+        if (nxt !== nxt2) {
+            toast$("⚠️", "새 비밀번호가 일치하지 않습니다.");
+            return;
+        }
+        await persist(Object.assign(Object.assign({}, data), { adminPw: nxt.trim() }));
+        toast$("🔑", "총관리자 비밀번호가 변경되었습니다.");
+    };
+    const roleColor = isAdmin ? "#7c3aed" : "#00a370";
+    const roleName = isAdmin ? "총관리자" : "자치회 관리자";
+    return React.createElement("div", { style: { display: "flex", minHeight: "calc(100vh - 54px)" } },
+        React.createElement("div", { style: { width: 225, flexShrink: 0, background: "#0d0d0d", padding: "1.6rem 1.2rem", display: "flex", flexDirection: "column", position: "sticky", top: 54, alignSelf: "flex-start", minHeight: "calc(100vh - 54px)" } },
+            React.createElement("div", { style: { textAlign: "center", padding: "1rem 0 1.5rem", borderBottom: "1px solid rgba(255,255,255,.1)", marginBottom: "1.2rem" } },
+                React.createElement("div", { style: { fontSize: "1.9rem", marginBottom: ".4rem" } }, isAdmin ? "👑" : c.e),
+                React.createElement("div", { style: { fontSize: ".92rem", fontWeight: 900, color: "#fff", marginBottom: ".35rem" } }, isAdmin ? "최고관리자" : c.n),
+                React.createElement("div", { style: { display: "inline-block", background: isAdmin ? "rgba(124,58,237,.18)" : "rgba(0,229,160,.12)", borderRadius: 100, padding: ".22rem .7rem", fontSize: ".62rem", fontWeight: 700, color: roleColor } }, roleName)),
+            React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".1rem", flex: 1 } },
+                !isAdmin && React.createElement(React.Fragment, null,
+                    React.createElement(SdGrp, null, "\uB0B4 \uAE30\uAD6C \uAD00\uB9AC"),
+                    [["post", "📝", "활동 게시"], ["my", "📋", "내 게시글"], ["pm", "💬", "제안 관리"], ["notice", "📣", "공지 관리"], ["events", "📅", "일정 관리"], ["intro", "✨", "기구 소개"]].map(([id, ic, lb]) => React.createElement(SdBtn, { key: id, active: tab === id, onClick: () => setTab(id) },
+                        ic,
+                        " ",
+                        lb))),
+                isAdmin && React.createElement(React.Fragment, null,
+                    React.createElement(SdGrp, null, "\uC804\uCCB4 \uAD00\uB9AC"),
+                    [["all-posts", "📰", "전체 게시글"], ["all-pm", "💬", "전체 제안"], ["all-notices", "📣", "공지 전체"], ["all-events", "📅", "일정 전체"], ["all-intro", "✨", "기구 소개 관리"]].map(([id, ic, lb]) => React.createElement(SdBtn, { key: id, active: tab === id, onClick: () => setTab(id), adm: true },
+                        ic,
+                        " ",
+                        lb)),
+                    React.createElement(SdGrp, null, "\uC2DC\uC2A4\uD15C"),
+                    React.createElement(SdBtn, { active: tab === "pw", onClick: () => setTab("pw"), adm: true }, "\uD83D\uDD11 \uBE44\uBC00\uBC88\uD638 \uAD00\uB9AC"))),
+            React.createElement("button", { onClick: onLogout, className: "lb", style: { marginTop: "auto", width: "100%", background: "none", border: "1.5px solid rgba(255,255,255,.12)", color: "rgba(255,255,255,.35)", fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".72rem", fontWeight: 700, padding: ".62rem", borderRadius: 6, cursor: "pointer", transition: "all .2s" } }, "\u2190 \uB85C\uADF8\uC544\uC6C3")),
+        React.createElement("div", { style: { flex: 1, padding: "2.2rem 2.4rem", background: "#f5f2eb" } },
+            tab === "post" && React.createElement("div", null,
+                React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2rem", marginBottom: ".3rem" } }, "\uD65C\uB3D9 \uAC8C\uC2DC"),
+                React.createElement("div", { style: { fontSize: ".78rem", color: "#888", marginBottom: "1.8rem" } }, "\uC0C8\uB85C\uC6B4 \uD65C\uB3D9, \uACF5\uC9C0, \uD589\uC0AC \uACB0\uACFC\uB97C \uD559\uC0DD\uB4E4\uC5D0\uAC8C \uC54C\uB824\uBCF4\uC138\uC694."),
+                React.createElement(Card, null,
+                    React.createElement(CardTitle, null, "\u2726 \uC0C8 \uAC8C\uC2DC\uAE00 \uC791\uC131"),
+                    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".85rem" } },
+                        React.createElement(LFld, { label: "\uAC8C\uC2DC \uC720\uD615" },
+                            React.createElement("select", { value: pType, onChange: e => setPType(e.target.value), style: sLS }, ["공지", "행사", "결과", "설문", "논의", "기타"].map(o => React.createElement("option", { key: o }, o)))),
+                        React.createElement(LFld, { label: "\uB0A0\uC9DC" },
+                            React.createElement("input", { type: "date", value: pDate, onChange: e => setPDate(e.target.value), style: sLI }))),
+                    React.createElement(LFld, { label: "\uC81C\uBAA9" },
+                        React.createElement("input", { value: pTitle, onChange: e => setPTitle(e.target.value), maxLength: 60, placeholder: "\uAC8C\uC2DC\uAE00 \uC81C\uBAA9", style: sLI })),
+                    React.createElement(LFld, { label: "\uB0B4\uC6A9" },
+                        React.createElement("textarea", { value: pCont, onChange: e => setPCont(e.target.value), rows: 6, placeholder: "\uB0B4\uC6A9\uC744 \uC790\uC138\uD788 \uC791\uC131\uD574\uC8FC\uC138\uC694.", style: Object.assign(Object.assign({}, sLI), { resize: "vertical", minHeight: 120 }) })),
+                    React.createElement(LBtn, { onClick: opPost }, "\uAC8C\uC2DC\uD558\uAE30 \u2192"))),
+            tab === "my" && React.createElement("div", null,
+                React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2rem", marginBottom: ".3rem" } }, "\uB0B4 \uAC8C\uC2DC\uAE00"),
+                React.createElement("div", { style: { fontSize: ".78rem", color: "#888", marginBottom: "1.8rem" } }, "\uC6B0\uB9AC \uAE30\uAD6C\uAC00 \uC62C\uB9B0 \uD65C\uB3D9 \uAC8C\uC2DC\uAE00\uC744 \uAD00\uB9AC\uD569\uB2C8\uB2E4."),
+                myActs.length === 0 ? React.createElement(EmptyBox, null, "\uC544\uC9C1 \uB4F1\uB85D\uD55C \uAC8C\uC2DC\uAE00\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") : myActs.map(a => React.createElement(PItem, { key: a.id, emoji: c.e, title: a.title, meta: `${a.date} · ${a.type} · ♡ ${a.likes || 0}`, onDel: () => opDelAct(a.id) }))),
+            tab === "pm" && React.createElement("div", null,
+                React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2rem", marginBottom: ".3rem" } }, "\uC81C\uC548 \uAD00\uB9AC"),
+                React.createElement("div", { style: { fontSize: ".78rem", color: "#888", marginBottom: "1.8rem" } }, "\uC6B0\uB9AC \uAE30\uAD6C\uB85C \uC811\uC218\uB41C \uC81C\uC548\uC5D0 \uB2F5\uBCC0\uD558\uACE0 \uCC98\uB9AC \uC0C1\uD0DC\uB97C \uC5C5\uB370\uC774\uD2B8\uD558\uC138\uC694."),
+                React.createElement(PropManager, { proposals: myProps, onSave: opReply, showCouncil: false })),
+            tab === "notice" && React.createElement("div", null,
+                React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2rem", marginBottom: ".3rem" } }, "\uACF5\uC9C0 \uAD00\uB9AC"),
+                React.createElement("div", { style: { fontSize: ".78rem", color: "#888", marginBottom: "1.8rem" } }, "\uD648\uD398\uC774\uC9C0 \uC0C1\uB2E8 \uACF5\uC9C0 \uBC30\uB108\uC5D0 \uD45C\uC2DC\uD560 \uB0B4\uC6A9\uC744 \uAD00\uB9AC\uD569\uB2C8\uB2E4."),
+                React.createElement(Card, null,
+                    React.createElement(CardTitle, null, "\u2726 \uACF5\uC9C0 \uCD94\uAC00"),
+                    React.createElement(LFld, { label: "\uACF5\uC9C0 \uB0B4\uC6A9" },
+                        React.createElement("input", { value: nTxt, onChange: e => setNTxt(e.target.value), maxLength: 60, placeholder: "\uACF5\uC9C0 \uB0B4\uC6A9\uC744 \uC785\uB825\uD558\uC138\uC694", style: sLI })),
+                    React.createElement(LBtn, { onClick: () => opAddNotice(auth, nTxt, () => setNTxt("")) }, "\uACF5\uC9C0 \uB4F1\uB85D \u2192")),
+                React.createElement(Card, null,
+                    React.createElement(CardTitle, null, "\uD604\uC7AC \uACF5\uC9C0"),
+                    React.createElement(NList, { notices: myNotices, onDel: opDelNotice }))),
+            tab === "events" && React.createElement("div", null,
+                React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2rem", marginBottom: ".3rem" } }, "\uC77C\uC815 \uAD00\uB9AC"),
+                React.createElement("div", { style: { fontSize: ".78rem", color: "#888", marginBottom: "1.8rem" } }, "\uACF5\uC720 \uCE98\uB9B0\uB354\uC5D0 \uC77C\uC815\uC744 \uB4F1\uB85D\uD569\uB2C8\uB2E4."),
+                React.createElement(Card, null,
+                    React.createElement(CardTitle, null, "\u2726 \uC77C\uC815 \uCD94\uAC00"),
+                    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".85rem" } },
+                        React.createElement(LFld, { label: "\uB0A0\uC9DC" },
+                            React.createElement("input", { type: "date", value: evD, onChange: e => setEvD(e.target.value), style: sLI })),
+                        React.createElement(LFld, { label: "\uC81C\uBAA9" },
+                            React.createElement("input", { value: evT, onChange: e => setEvT(e.target.value), maxLength: 40, placeholder: "\uC77C\uC815 \uC81C\uBAA9", style: sLI }))),
+                    React.createElement(LFld, { label: "\uC124\uBA85 (\uC120\uD0DD)" },
+                        React.createElement("input", { value: evDsc, onChange: e => setEvDsc(e.target.value), maxLength: 80, placeholder: "\uAC04\uB2E8\uD55C \uC124\uBA85", style: sLI })),
+                    React.createElement(LBtn, { onClick: () => opAddEv(auth) }, "\uC77C\uC815 \uB4F1\uB85D \u2192")),
+                React.createElement(Card, null,
+                    React.createElement(CardTitle, null, "\uB0B4 \uC77C\uC815"),
+                    myEvents.length === 0 ? React.createElement(EmptyBox, null, "\uB4F1\uB85D\uB41C \uC77C\uC815\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") : myEvents.map(ev => React.createElement(EvItem, { key: ev.id, ev: ev, onDel: opDelEv })))),
+            tab === "intro" && !isAdmin && React.createElement("div", null,
+                React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2rem", marginBottom: ".3rem" } }, "\uAE30\uAD6C \uC18C\uAC1C \uD3B8\uC9D1"),
+                React.createElement("div", { style: { fontSize: ".78rem", color: "#888", marginBottom: "1.8rem" } }, "\uC790\uCE58\uD68C \uC804\uC6A9 \uD398\uC774\uC9C0\uC5D0 \uD45C\uC2DC\uB418\uB294 \uC2AC\uB85C\uAC74\uACFC \uC18C\uAC1C\uAE00\uC744 \uC218\uC815\uD569\uB2C8\uB2E4."),
+                React.createElement(IntroEditor, { council: c, current: ((_a = data.councilInfo) === null || _a === void 0 ? void 0 : _a[auth]) || {}, onSave: (s, d) => opSaveInfo(auth, s, d) })),
+            tab === "all-posts" && React.createElement("div", null,
+                React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2rem", marginBottom: ".3rem" } },
+                    "\uC804\uCCB4 \uAC8C\uC2DC\uAE00 ",
+                    React.createElement(ABadge, null)),
+                React.createElement("div", { style: { fontSize: ".78rem", color: "#888", marginBottom: "1.8rem" } }, "\uBAA8\uB4E0 \uC790\uCE58 \uAE30\uAD6C\uC758 \uAC8C\uC2DC\uAE00\uC744 \uD655\uC778\uD558\uACE0 \uAD00\uB9AC\uD569\uB2C8\uB2E4."),
+                React.createElement(FBar, { keys: ["전체", ...CL.map(c => c.k)], active: aActF, onChange: setAActF }),
+                (aActF === "전체" ? allActs : allActs.filter(a => a.council === aActF)).map(a => React.createElement(PItem, { key: a.id, emoji: gc(a.council).e, title: a.title, meta: `${gc(a.council).n} · ${a.date} · ${a.type}`, onDel: () => opDelAct(a.id) })),
+                (aActF === "전체" ? allActs : allActs.filter(a => a.council === aActF)).length === 0 && React.createElement(EmptyBox, null, "\uB4F1\uB85D\uB41C \uAC8C\uC2DC\uAE00\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.")),
+            tab === "all-pm" && React.createElement("div", null,
+                React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2rem", marginBottom: ".3rem" } },
+                    "\uC804\uCCB4 \uC81C\uC548 ",
+                    React.createElement(ABadge, null)),
+                React.createElement("div", { style: { fontSize: ".78rem", color: "#888", marginBottom: "1.8rem" } }, "\uC811\uC218\uB41C \uBAA8\uB4E0 \uC81C\uC548\uC744 \uD655\uC778\uD558\uACE0 \uC0C1\uD0DC\uB97C \uAD00\uB9AC\uD569\uB2C8\uB2E4."),
+                React.createElement(PropManager, { proposals: allProps, onSave: opReply, onDel: opDelProp, showCouncil: true })),
+            tab === "all-notices" && React.createElement("div", null,
+                React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2rem", marginBottom: ".3rem" } },
+                    "\uACF5\uC9C0 \uC804\uCCB4 ",
+                    React.createElement(ABadge, null)),
+                React.createElement("div", { style: { fontSize: ".78rem", color: "#888", marginBottom: "1.8rem" } }, "\uBAA8\uB4E0 \uC790\uCE58 \uAE30\uAD6C\uC758 \uACF5\uC9C0\uB97C \uD655\uC778\uD558\uACE0 \uC0AD\uC81C\uD569\uB2C8\uB2E4."),
+                React.createElement(Card, null,
+                    React.createElement(CardTitle, null, "\u2726 \uACF5\uC9C0 \uCD94\uAC00"),
+                    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".85rem" } },
+                        React.createElement(LFld, { label: "\uAE30\uAD6C \uC120\uD0DD" },
+                            React.createElement("select", { value: anC, onChange: e => setAnC(e.target.value), style: sLS }, CL.map(c => React.createElement("option", { key: c.k, value: c.k },
+                                c.e,
+                                " ",
+                                c.n)))),
+                        React.createElement(LFld, { label: "\uACF5\uC9C0 \uB0B4\uC6A9" },
+                            React.createElement("input", { value: anTxt, onChange: e => setAnTxt(e.target.value), maxLength: 60, placeholder: "\uACF5\uC9C0 \uB0B4\uC6A9", style: sLI }))),
+                    React.createElement(LBtn, { admin: true, onClick: () => opAddNotice(anC, anTxt, () => setAnTxt("")) }, "\uACF5\uC9C0 \uB4F1\uB85D \u2192")),
+                React.createElement(Card, null,
+                    React.createElement(CardTitle, null, "\uC804\uCCB4 \uACF5\uC9C0 \uBAA9\uB85D"),
+                    React.createElement(NList, { notices: allNotices, onDel: opDelNotice, showCouncil: true }))),
+            tab === "all-events" && React.createElement("div", null,
+                React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2rem", marginBottom: ".3rem" } },
+                    "\uC77C\uC815 \uC804\uCCB4 ",
+                    React.createElement(ABadge, null)),
+                React.createElement("div", { style: { fontSize: ".78rem", color: "#888", marginBottom: "1.8rem" } }, "\uBAA8\uB4E0 \uC790\uCE58 \uAE30\uAD6C\uC758 \uC77C\uC815\uC744 \uD655\uC778\uD558\uACE0 \uAD00\uB9AC\uD569\uB2C8\uB2E4."),
+                React.createElement(Card, null,
+                    React.createElement(CardTitle, null, "\u2726 \uC77C\uC815 \uCD94\uAC00"),
+                    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: ".85rem" } },
+                        React.createElement(LFld, { label: "\uAE30\uAD6C" },
+                            React.createElement("select", { value: aEvC, onChange: e => setAEvC(e.target.value), style: sLS }, CL.map(c => React.createElement("option", { key: c.k, value: c.k },
+                                c.e,
+                                " ",
+                                c.n)))),
+                        React.createElement(LFld, { label: "\uB0A0\uC9DC" },
+                            React.createElement("input", { type: "date", value: evD, onChange: e => setEvD(e.target.value), style: sLI })),
+                        React.createElement(LFld, { label: "\uC81C\uBAA9" },
+                            React.createElement("input", { value: evT, onChange: e => setEvT(e.target.value), maxLength: 40, placeholder: "\uC77C\uC815 \uC81C\uBAA9", style: sLI }))),
+                    React.createElement(LFld, { label: "\uC124\uBA85 (\uC120\uD0DD)" },
+                        React.createElement("input", { value: evDsc, onChange: e => setEvDsc(e.target.value), maxLength: 80, style: sLI })),
+                    React.createElement(LBtn, { admin: true, onClick: () => opAddEv(aEvC) }, "\uC77C\uC815 \uB4F1\uB85D \u2192")),
+                React.createElement(FBar, { keys: ["전체", ...CL.map(c => c.k)], active: aEvF, onChange: setAEvF }),
+                (aEvF === "전체" ? allEvents : allEvents.filter(e => e.council === aEvF)).map(ev => React.createElement(EvItem, { key: ev.id, ev: ev, onDel: opDelEv, showCouncil: true }))),
+            tab === "all-intro" && React.createElement("div", null,
+                React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2rem", marginBottom: ".3rem" } },
+                    "\uAE30\uAD6C \uC18C\uAC1C \uAD00\uB9AC ",
+                    React.createElement(ABadge, null)),
+                React.createElement("div", { style: { fontSize: ".78rem", color: "#888", marginBottom: "1.8rem" } }, "\uAC01 \uC790\uCE58\uD68C \uC804\uC6A9 \uD398\uC774\uC9C0\uC758 \uC2AC\uB85C\uAC74\uACFC \uC18C\uAC1C\uAE00\uC744 \uAD00\uB9AC\uD569\uB2C8\uB2E4."),
+                React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "1rem" } }, CL.map(cc => { var _a; return React.createElement(IntroEditor, { key: cc.k, council: cc, current: ((_a = data.councilInfo) === null || _a === void 0 ? void 0 : _a[cc.k]) || {}, onSave: (s, d) => opSaveInfo(cc.k, s, d), admin: true }); }))),
+            tab === "pw" && React.createElement("div", null,
+                React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2rem", marginBottom: ".3rem" } },
+                    "\uBE44\uBC00\uBC88\uD638 \uAD00\uB9AC ",
+                    React.createElement(ABadge, null)),
+                React.createElement("div", { style: { fontSize: ".78rem", color: "#888", marginBottom: "1.8rem" } }, "\uCD1D\uAD00\uB9AC\uC790 \uBE44\uBC00\uBC88\uD638\uC640 \uAC01 \uC790\uCE58 \uAE30\uAD6C\uC758 \uB85C\uADF8\uC778 \uBE44\uBC00\uBC88\uD638\uB97C \uBCC0\uACBD\uD569\uB2C8\uB2E4."),
+                React.createElement(AdminPwCard, { onSave: opSaveAdminPw }),
+                React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "1.4rem", letterSpacing: ".04em", margin: "1.8rem 0 1rem", paddingTop: "1.5rem", borderTop: "1.5px solid rgba(13,13,13,.1)" } }, "\uC790\uCE58\uD68C \uBE44\uBC00\uBC88\uD638"),
+                React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(255px,1fr))", gap: ".9rem" } }, CL.map(c => { var _a; return React.createElement(PwEditor, { key: c.k, council: c, current: ((_a = data.passwords) === null || _a === void 0 ? void 0 : _a[c.k]) || c.pw, onSave: opSavePw }); })))));
+}
+// ══ LOGIN MODAL ═════════════════════════════════════════════════
+function LoginModal({ data, onLogin, onClose }) {
+    const [role, setRole] = useState("council");
+    const [key, setKey] = useState(CL[0].k);
+    const [pw, setPw] = useState("");
+    const [err, setErr] = useState("");
+    const submit = () => {
+        var _a;
+        setErr("");
+        if (role === "admin") {
+            const correctAdminPw = data.adminPw || APW;
+            if (pw !== correctAdminPw) {
+                setErr("비밀번호가 올바르지 않습니다.");
+                return;
+            }
+            onLogin(AK);
+            return;
+        }
+        const c = CL.find(x => x.k === key);
+        const ok = ((_a = data.passwords) === null || _a === void 0 ? void 0 : _a[key]) || (c === null || c === void 0 ? void 0 : c.pw);
+        if (pw !== ok) {
+            setErr("비밀번호가 올바르지 않습니다.");
+            return;
+        }
+        onLogin(key);
+    };
+    return React.createElement(Ov, { onClose: onClose },
+        React.createElement("h2", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2rem", letterSpacing: ".05em", marginBottom: ".3rem" } }, "\uAD00\uB9AC\uC790 \uB85C\uADF8\uC778"),
+        React.createElement("p", { style: { fontSize: ".8rem", color: "#888", marginBottom: "1.2rem", lineHeight: 1.6 } },
+            "\uC790\uCE58\uD68C \uAD00\uB9AC\uC790 \uB610\uB294 \uCD1D\uAD00\uB9AC\uC790\uB85C \uB85C\uADF8\uC778\uD558\uC138\uC694.",
+            React.createElement("br", null),
+            "\uD559\uC0DD\uC740 \uB85C\uADF8\uC778 \uC5C6\uC774 \uC774\uC6A9 \uAC00\uB2A5\uD569\uB2C8\uB2E4."),
+        React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".5rem", marginBottom: "1.2rem" } }, [["council", "🛡️", "자치회 관리자", "#00a370"], ["admin", "👑", "총관리자", "#7c3aed"]].map(([r, em, lb, col]) => (React.createElement("button", { key: r, onClick: () => { setRole(r); setErr(""); setPw(""); }, style: { padding: ".7rem", border: `1.5px solid ${role === r ? col : "rgba(13,13,13,.12)"}`, borderRadius: 8, background: role === r ? col + "10" : "#fafafa", cursor: "pointer", transition: "all .2s" } },
+            React.createElement("div", { style: { fontSize: "1.2rem", marginBottom: ".2rem" } }, em),
+            React.createElement("div", { style: { fontSize: ".75rem", fontWeight: 700, color: role === r ? col : "#666" } }, lb))))),
+        role === "council" && React.createElement(MFld, { label: "\uAE30\uAD6C \uC120\uD0DD" },
+            React.createElement("select", { value: key, onChange: e => setKey(e.target.value), style: sLS }, CL.map(c => React.createElement("option", { key: c.k, value: c.k },
+                c.e,
+                " ",
+                c.n)))),
+        React.createElement(MFld, { label: "\uBE44\uBC00\uBC88\uD638" },
+            React.createElement("input", { type: "password", value: pw, onChange: e => setPw(e.target.value), onKeyDown: e => e.key === "Enter" && submit(), placeholder: "\uBE44\uBC00\uBC88\uD638 \uC785\uB825", style: sLI })),
+        err && React.createElement("div", { style: { fontSize: ".73rem", color: "#ff5c4a", marginBottom: ".5rem" } }, err),
+        React.createElement("button", { onClick: submit, style: { background: role === "admin" ? "#7c3aed" : "#0d0d0d", color: "#fff", border: "none", borderRadius: 6, fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".88rem", fontWeight: 900, padding: ".88rem", cursor: "pointer", width: "100%", marginTop: ".3rem" } }, "\uB85C\uADF8\uC778 \u2192"),
+        React.createElement("div", { style: { fontSize: ".7rem", color: "#888", marginTop: ".9rem", padding: ".9rem 1rem", background: "#f5f5f5", borderRadius: 6, lineHeight: 1.8 } },
+            "\uD83D\uDCA1 \uCD08\uAE30 \uBE44\uBC00\uBC88\uD638: ",
+            React.createElement("strong", { style: { color: "#0d0d0d" } }, "\uAE30\uAD6C\uC774\uB984 + 2026"),
+            React.createElement("br", null),
+            "\uC608) \uCD1D\uD559\uC0DD\uD68C \u2192 ",
+            React.createElement("strong", { style: { color: "#0d0d0d" } }, "\uCD1D\uD559\uC0DD\uD68C2026")));
+}
+// ══ APP ═════════════════════════════════════════════════════════
+function App() {
+    const [data, setData] = useState(INIT);
+    const [ready, setReady] = useState(false);
+    const [sync, setSync] = useState("loading");
+    const [auth, setAuth] = useState(null);
+    const [page, setPage] = useState("home");
+    const [councilKey, setCouncilKey] = useState(null); // for "council" page
+    const [modal, setModal] = useState(null);
+    const [mPay, setMPay] = useState(null);
+    const [toast, setToast] = useState(null);
+    // proposal form
+    const [prTgt, setPrTgt] = useState("");
+    const [prCat, setPrCat] = useState("");
+    const [prTtl, setPrTtl] = useState("");
+    const [prCnt, setPrCnt] = useState("");
+    const [prNm, setPrNm] = useState("");
+    const [prGr, setPrGr] = useState("");
+    // activity filter
+    const [actF, setActF] = useState("전체");
+    useEffect(() => {
+        const s = document.createElement("style");
+        s.textContent = GCSS;
+        document.head.appendChild(s);
+        (async () => { const d = await dbLoad(); setData(d); setReady(true); setSync("ok"); })();
+        const t = setInterval(async () => { const d = await dbLoad(); setData(d); setSync("ok"); }, 20000);
+        return () => clearInterval(t);
+    }, []);
+    const persist = async (nd) => { setData(nd); setSync("loading"); setSync(await dbSave(nd) ? "ok" : "err"); };
+    const toast$ = (icon, msg) => { setToast({ icon, msg }); setTimeout(() => setToast(null), 3000); };
+    const allActs = useMemo(() => Object.values(data.activities || {}).sort((a, b) => b.ts - a.ts), [data.activities]);
+    const allProps = useMemo(() => Object.values(data.proposals || {}).sort((a, b) => b.ts - a.ts), [data.proposals]);
+    const allNotice = useMemo(() => Object.values(data.notices || {}), [data.notices]);
+    const allEvents = useMemo(() => Object.values(data.events || {}).sort((a, b) => a.date.localeCompare(b.date)), [data.events]);
+    const upcoming = allEvents.filter(e => e.date >= TODAY);
+    const filtActs = actF === "전체" ? allActs : allActs.filter(a => a.council === actF);
+    const handleLogin = key => { setAuth(key); setModal(null); setPage("dashboard"); toast$(key === AK ? "👑" : "👋", key === AK ? "총관리자로 로그인했습니다." : gc(key).n + "으로 로그인했습니다!"); };
+    const handleLogout = () => { setAuth(null); setPage("home"); toast$("👋", "로그아웃 되었습니다."); };
+    const opLike = async (id) => { const a = data.activities[id]; if (!a)
+        return; await persist(Object.assign(Object.assign({}, data), { activities: Object.assign(Object.assign({}, data.activities), { [id]: Object.assign(Object.assign({}, a), { likes: (a.likes || 0) + 1 }) }) })); };
+    const opProposal = async () => {
+        var _a;
+        if (!prTgt || !prCat || !prTtl.trim() || !prCnt.trim()) {
+            toast$("⚠️", "필수 항목을 입력해주세요.");
+            return;
+        }
+        const id = "p" + Date.now();
+        await persist(Object.assign(Object.assign({}, data), { proposals: Object.assign(Object.assign({}, data.proposals), { [id]: { id, title: prTtl.trim(), target: prTgt, category: prCat, content: prCnt.trim(), grade: prGr, name: prNm, status: "검토중", reply: "", date: fdate(new Date()), ts: Date.now() } }) }));
+        setPrTtl("");
+        setPrCnt("");
+        setPrTgt("");
+        setPrCat("");
+        setPrNm("");
+        setPrGr("");
+        toast$("✦", "제안이 등록되었습니다!");
+        (_a = document.getElementById("s-pf")) === null || _a === void 0 ? void 0 : _a.scrollIntoView({ behavior: "smooth" });
+    };
+    if (!ready)
+        return React.createElement("div", { style: { minHeight: "100vh", background: "#0d0d0d", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "1rem" } },
+            React.createElement(Spin, null),
+            React.createElement("div", { style: { color: "rgba(255,255,255,.4)", fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".85rem" } }, "\uB9C8\uB2F9 \uD3EC\uD138\uC744 \uBD88\uB7EC\uC624\uB294 \uC911..."));
+    const syncColor = sync === "ok" ? "#00e5a0" : sync === "err" ? "#ff5c4a" : "#f5c842";
+    const isAdmin = auth === AK;
+    return React.createElement("div", { style: { fontFamily: "'Noto Sans KR',sans-serif", background: "#f5f2eb", minHeight: "100vh", color: "#0d0d0d" } },
+        React.createElement("header", { style: { position: "sticky", top: 0, zIndex: 100, background: "#0d0d0d", height: 54, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 2rem" } },
+            React.createElement("div", { onClick: () => setPage("home"), style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "1.65rem", color: "#00e5a0", letterSpacing: ".1em", cursor: "pointer" } }, "MADANG"),
+            React.createElement("nav", { style: { display: "flex" } },
+                (page === "home" || page === "calendar" || page === "council") && React.createElement(React.Fragment, null,
+                    React.createElement("button", { onClick: () => setPage("home"), className: "nb", style: nst }, "\uD648"),
+                    React.createElement("button", { onClick: () => { setPage("home"); setTimeout(() => { var _a; return (_a = document.getElementById("s-acts")) === null || _a === void 0 ? void 0 : _a.scrollIntoView({ behavior: "smooth" }); }, 50); }, className: "nb", style: nst }, "\uD65C\uB3D9"),
+                    React.createElement("button", { onClick: () => setPage("calendar"), className: "nb", style: nst }, "\uD83D\uDCC5 \uCE98\uB9B0\uB354"),
+                    React.createElement("button", { onClick: () => { setPage("home"); setTimeout(() => { var _a; return (_a = document.getElementById("s-ptbl")) === null || _a === void 0 ? void 0 : _a.scrollIntoView({ behavior: "smooth" }); }, 50); }, className: "nb", style: nst }, "\uC81C\uC548 \uD604\uD669")),
+                React.createElement("button", { onClick: () => { setPage("home"); setTimeout(() => { var _a; return (_a = document.getElementById("s-pf")) === null || _a === void 0 ? void 0 : _a.scrollIntoView({ behavior: "smooth" }); }, 50); }, className: "nb", style: Object.assign(Object.assign({}, nst), { background: "#00e5a0", color: "#0d0d0d", fontWeight: 900 }) }, "\u2726 \uC81C\uC548\uD558\uAE30")),
+            React.createElement("div", { style: { display: "flex", alignItems: "center", gap: ".6rem" } },
+                React.createElement("div", { style: { width: 7, height: 7, borderRadius: "50%", background: syncColor, animation: sync === "loading" ? "bl 1s infinite" : "none" } }),
+                auth && React.createElement(Tag, { color: isAdmin ? "#c4a0ff" : "#00e5a0", bg: isAdmin ? "rgba(124,58,237,.2)" : "rgba(0,229,160,.15)" }, isAdmin ? "👑 총관리자" : gc(auth).e + " " + gc(auth).n),
+                React.createElement("button", { onClick: () => { if (auth)
+                        setPage("dashboard");
+                    else
+                        setModal("login"); }, style: { background: auth ? (isAdmin ? "#7c3aed" : "#00e5a0") : "rgba(255,255,255,.08)", border: `1.5px solid ${auth ? (isAdmin ? "#7c3aed" : "#00e5a0") : "rgba(255,255,255,.15)"}`, color: auth ? (isAdmin ? "#fff" : "#0d0d0d") : "rgba(255,255,255,.7)", fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".75rem", fontWeight: 700, padding: ".38rem .95rem", borderRadius: 4, cursor: "pointer" } }, auth ? "관리 대시보드 →" : "관리자 로그인"))),
+        page === "home" && React.createElement("div", null,
+            React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", minHeight: "calc(100vh - 54px)" } },
+                React.createElement("div", { style: { background: "#0d0d0d", padding: "5rem 3.5rem 4rem", display: "flex", flexDirection: "column", justifyContent: "center", position: "relative", overflow: "hidden" } },
+                    React.createElement("div", { style: { position: "absolute", top: "2rem", left: "-1rem", fontFamily: "'Bebas Neue',sans-serif", fontSize: "8rem", lineHeight: 1, color: "rgba(255,255,255,.035)", pointerEvents: "none", whiteSpace: "pre" } }, "STUDENT\nCOUNCIL"),
+                    React.createElement("div", { style: { fontSize: ".7rem", fontWeight: 700, letterSpacing: ".2em", color: "#00e5a0", textTransform: "uppercase", marginBottom: "1.2rem", display: "flex", alignItems: "center", gap: ".6rem" } },
+                        React.createElement("div", { style: { width: "2rem", height: "1.5px", background: "#00e5a0" } }),
+                        "\uD559\uC0DD\uC790\uCE58\uD68C \uD3EC\uD138"),
+                    React.createElement("h1", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "5rem", lineHeight: .92, color: "#fff", marginBottom: "1.4rem" } },
+                        "\uB9C8\uB2F9",
+                        React.createElement("br", null),
+                        React.createElement("span", { style: { color: "#00e5a0" } }, "\uC790\uCE58\uD68C")),
+                    React.createElement("p", { style: { fontSize: ".88rem", fontWeight: 300, lineHeight: 1.8, color: "rgba(255,255,255,.55)", maxWidth: 320, marginBottom: "2rem" } }, "\uC6B0\uB9AC \uD559\uAD50 \uBAA8\uB4E0 \uC790\uCE58 \uAE30\uAD6C\uC758 \uD65C\uB3D9\uC744 \uD55C \uB208\uC5D0 \uD655\uC778\uD558\uACE0, \uC9C1\uC811 \uC81C\uC548\uD574 \uBCF4\uC138\uC694."),
+                    React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".4rem", marginBottom: "2rem" } }, [["👑", "총관리자", "#7c3aed", "rgba(124,58,237,.12)", "모든 데이터 관리·수정·삭제"], ["🛡️", "자치회 관리자", "#00a370", "rgba(0,229,160,.1)", "활동 게시·제안 답변·일정 등록"], ["📚", "학생", "#3b9eff", "rgba(59,158,255,.1)", "활동 열람·제안 제출 (로그인 불필요)"]].map(([em, role, col, bg, desc]) => (React.createElement("div", { key: role, style: { display: "flex", alignItems: "center", gap: ".6rem" } },
+                        React.createElement("div", { style: { background: bg, border: `1px solid ${col}30`, borderRadius: 100, padding: ".18rem .7rem", color: col, fontWeight: 700, fontSize: ".65rem", whiteSpace: "nowrap" } },
+                            em,
+                            " ",
+                            role),
+                        React.createElement("div", { style: { fontSize: ".65rem", color: "rgba(255,255,255,.35)" } }, desc))))),
+                    React.createElement("div", { style: { display: "flex", gap: "2rem" } }, [[allActs.length, "등록된 활동"], [allProps.length, "접수 제안"], [upcoming.length, "예정 일정"]].map(([n, l]) => (React.createElement("div", { key: l },
+                        React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "2.2rem", color: "#fff", lineHeight: 1 } },
+                            n,
+                            React.createElement("span", { style: { color: "#00e5a0", fontSize: "1.4rem" } }, "\uAC74")),
+                        React.createElement("div", { style: { fontSize: ".7rem", color: "#666", letterSpacing: ".06em" } }, l)))))),
+                React.createElement("div", { style: { background: "#ede8dc", padding: "3.5rem 3rem", display: "flex", flexDirection: "column" } },
+                    React.createElement("div", { style: { fontSize: ".67rem", fontWeight: 700, letterSpacing: ".15em", textTransform: "uppercase", color: "#888", marginBottom: "1rem" } }, "\uC790\uCE58 \uAE30\uAD6C \uBC14\uB85C\uAC00\uAE30"),
+                    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".8rem", alignContent: "center", flex: 1 } }, CL.map((c, i) => {
+                        const cnt = allActs.filter(a => a.council === c.k).length;
+                        return React.createElement("div", { key: c.k, className: "hc", onClick: () => { setCouncilKey(c.k); setPage("council"); window.scrollTo({ top: 0, behavior: "smooth" }); }, style: { background: "#fff", border: "1.5px solid rgba(13,13,13,.1)", borderRadius: 8, padding: ".9rem 1rem", cursor: "pointer", position: "relative", overflow: "hidden", gridColumn: i === 6 ? "span 2" : "auto" } },
+                            React.createElement("div", { style: { position: "absolute", bottom: 0, left: 0, right: 0, height: 3, background: c.c } }),
+                            React.createElement("div", { style: { fontSize: "1.25rem", marginBottom: ".3rem" } }, c.e),
+                            React.createElement("div", { style: { fontSize: ".8rem", fontWeight: 700, marginBottom: ".1rem" } }, c.n),
+                            React.createElement("div", { style: { fontSize: ".62rem", color: "#888" } }, c.s),
+                            cnt > 0 && React.createElement("div", { style: { position: "absolute", top: ".55rem", right: ".6rem", fontSize: ".58rem", fontWeight: 700, background: c.c, color: "#fff", borderRadius: 100, padding: ".1rem .38rem" } }, cnt));
+                    })))),
+            allNotice.length > 0 && React.createElement("div", { style: { background: "#0d0d0d", overflow: "hidden", padding: ".8rem 0", display: "flex", alignItems: "center" } },
+                React.createElement("div", { style: { background: "#00e5a0", color: "#0d0d0d", fontSize: ".68rem", fontWeight: 900, letterSpacing: ".12em", padding: ".32rem 1rem", whiteSpace: "nowrap", flexShrink: 0, marginRight: "2rem" } }, "\uACF5\uC9C0"),
+                React.createElement("div", { className: "tkr" }, [...allNotice, ...allNotice].map((n, i) => { const c = gc(n.council); return React.createElement("span", { key: i, style: { fontSize: ".76rem", color: "rgba(255,255,255,.6)", marginRight: "3rem" } },
+                    React.createElement("strong", { style: { color: "#00e5a0" } }, c.n),
+                    " ",
+                    n.text); }))),
+            upcoming.length > 0 && React.createElement("div", { style: { padding: "2.5rem 3rem", background: "#0d0d0d" } },
+                React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.5rem" } },
+                    React.createElement("div", null,
+                        React.createElement("div", { style: { fontSize: ".63rem", fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase", color: "rgba(255,255,255,.3)", marginBottom: ".3rem" } }, "Upcoming"),
+                        React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "1.8rem", color: "#fff" } }, "\uB2E4\uAC00\uC624\uB294 \uC77C\uC815")),
+                    React.createElement("button", { onClick: () => setPage("calendar"), style: { background: "none", border: "1.5px solid rgba(255,255,255,.15)", color: "rgba(255,255,255,.6)", fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".75rem", fontWeight: 700, padding: ".45rem 1rem", borderRadius: 4, cursor: "pointer" } }, "\uCE98\uB9B0\uB354 \uC804\uCCB4\uBCF4\uAE30 \u2192")),
+                React.createElement("div", { style: { display: "flex", gap: ".8rem", overflowX: "auto", paddingBottom: ".5rem" } }, upcoming.slice(0, 8).map(ev => {
+                    const c = gc(ev.council);
+                    const [, mm, dd] = ev.date.split("-");
+                    return (React.createElement("div", { key: ev.id, style: { background: "rgba(255,255,255,.05)", border: "1px solid rgba(255,255,255,.08)", borderTop: `3px solid ${c.c}`, borderRadius: 8, padding: "1rem", minWidth: 148, flexShrink: 0 } },
+                        React.createElement("div", { style: { fontSize: ".62rem", fontWeight: 700, color: c.c, marginBottom: ".4rem" } },
+                            c.e,
+                            " ",
+                            c.n),
+                        React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "1.6rem", color: "#fff", lineHeight: 1, marginBottom: ".15rem" } },
+                            mm,
+                            "/",
+                            dd),
+                        React.createElement("div", { style: { fontSize: ".78rem", fontWeight: 600, color: "rgba(255,255,255,.8)", lineHeight: 1.4 } }, ev.title)));
+                }))),
+            React.createElement("section", { id: "s-acts", style: { padding: "4rem 3rem", background: "#f5f2eb" } },
+                React.createElement(SecHd, { tag: "Latest Updates", title: "\uC790\uCE58\uD68C \uD65C\uB3D9" }),
+                React.createElement(FBar, { keys: ["전체", ...CL.map(c => c.k)], active: actF, onChange: setActF }),
+                filtActs.length === 0 ? React.createElement(EmptyBox, null,
+                    "\uC544\uC9C1 \uB4F1\uB85D\uB41C \uD65C\uB3D9\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
+                    React.createElement("br", null),
+                    React.createElement("small", { style: { fontSize: ".78rem" } }, "\uC790\uCE58 \uAE30\uAD6C \uAD00\uB9AC\uC790\uAC00 \uB85C\uADF8\uC778 \uD6C4 \uAC8C\uC2DC\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.")) :
+                    React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(260px,1fr))", gap: "1rem" } }, filtActs.map(a => {
+                        const c = gc(a.council);
+                        return (React.createElement("div", { key: a.id, className: "hu", onClick: () => { setMPay(a); setModal("actD"); }, style: { background: "#fff", border: "1.5px solid rgba(13,13,13,.1)", borderRadius: 10, overflow: "hidden", cursor: "pointer" } },
+                            React.createElement("div", { style: { height: 115, background: c.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "2.5rem", position: "relative" } },
+                                c.e,
+                                React.createElement("div", { style: { position: "absolute", top: ".6rem", right: ".6rem", fontSize: ".6rem", fontWeight: 700, background: "rgba(0,0,0,.5)", color: "#fff", padding: ".15rem .45rem", borderRadius: 100 } }, c.n)),
+                            React.createElement("div", { style: { padding: "1rem" } },
+                                React.createElement("div", { style: { fontSize: ".65rem", color: "#888", marginBottom: ".28rem" } }, a.date),
+                                React.createElement("div", { style: { fontSize: ".86rem", fontWeight: 700, marginBottom: ".35rem", lineHeight: 1.4 } }, a.title),
+                                React.createElement("div", { style: { fontSize: ".73rem", color: "#555", lineHeight: 1.6, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" } }, a.content)),
+                            React.createElement("div", { style: { padding: ".7rem 1rem", borderTop: "1px solid rgba(13,13,13,.08)", display: "flex", alignItems: "center", justifyContent: "space-between" } },
+                                React.createElement("span", { style: { fontSize: ".62rem", fontWeight: 700, padding: ".15rem .5rem", borderRadius: 4, background: c.bd, color: c.bt } }, a.type),
+                                React.createElement("button", { onClick: e => { e.stopPropagation(); opLike(a.id); }, style: { fontSize: ".7rem", color: "#888", background: "none", border: "none", cursor: "pointer" } },
+                                    "\u2661 ",
+                                    a.likes || 0))));
+                    }))),
+            React.createElement("section", { id: "s-pf", style: { padding: "4rem 3rem", background: "#0d0d0d", color: "#fff" } },
+                React.createElement(SecHd, { tag: "Your Voice Matters", title: "\uC81C\uC548\uD558\uAE30", dark: true }),
+                React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1.6fr", gap: "3rem", alignItems: "start" } },
+                    React.createElement("div", null,
+                        React.createElement("h3", { style: { fontSize: "1.1rem", fontWeight: 700, marginBottom: ".9rem", lineHeight: 1.5, color: "rgba(255,255,255,.9)" } },
+                            "\uD559\uAD50\uB97C \uD568\uAED8 \uB9CC\uB4E4\uC5B4\uAC00\uB294",
+                            React.createElement("br", null),
+                            "\uC81C\uC548 \uCC3D\uAD6C\uC785\uB2C8\uB2E4"),
+                        React.createElement("p", { style: { fontSize: ".8rem", fontWeight: 300, color: "rgba(255,255,255,.45)", lineHeight: 1.8, marginBottom: "1.4rem" } }, "\uBD88\uD3B8\uD55C \uC810, \uAC1C\uC120\uD558\uACE0 \uC2F6\uC740 \uAC83, \uC544\uC774\uB514\uC5B4\uAE4C\uC9C0 \u2014 \uC5B4\uB5A4 \uC758\uACAC\uB3C4 \uD658\uC601\uD569\uB2C8\uB2E4."),
+                        React.createElement("div", { style: { background: "rgba(255,255,255,.05)", borderRadius: 8, padding: "1rem", fontSize: ".73rem", color: "rgba(255,255,255,.5)", lineHeight: 1.8 } },
+                            React.createElement("div", { style: { fontWeight: 700, color: "rgba(255,255,255,.7)", marginBottom: ".35rem" } }, "\uD83D\uDCCB \uC774\uB984\u00B7\uD559\uB144\uC740 \uC120\uD0DD \uC785\uB825"),
+                            "\uBBF8\uC785\uB825 \uC2DC \uC775\uBA85 \uCC98\uB9AC\uB429\uB2C8\uB2E4.",
+                            React.createElement("br", null),
+                            "\uC790\uCE58\uD68C \uAD00\uB9AC\uC790\uC5D0\uAC8C\uB9CC \uD45C\uC2DC\uB429\uB2C8\uB2E4.")),
+                    React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: ".85rem" } },
+                        React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".85rem" } },
+                            React.createElement(DFld, { label: "\uC81C\uC548 \uB300\uC0C1 \uAE30\uAD6C" },
+                                React.createElement("select", { value: prTgt, onChange: e => setPrTgt(e.target.value), style: sDS },
+                                    React.createElement("option", { value: "" }, "\uC120\uD0DD\uD558\uC138\uC694"),
+                                    CL.map(c => React.createElement("option", { key: c.k, value: c.k }, c.n)))),
+                            React.createElement(DFld, { label: "\uCE74\uD14C\uACE0\uB9AC" },
+                                React.createElement("select", { value: prCat, onChange: e => setPrCat(e.target.value), style: sDS },
+                                    React.createElement("option", { value: "" }, "\uC120\uD0DD\uD558\uC138\uC694"),
+                                    ["행사/프로그램", "시설/환경", "급식/식생활", "규정/제도", "기타"].map(o => React.createElement("option", { key: o }, o))))),
+                        React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".85rem" } },
+                            React.createElement(DFld, { label: "\uC774\uB984 (\uC120\uD0DD)" },
+                                React.createElement("input", { value: prNm, onChange: e => setPrNm(e.target.value), maxLength: 10, placeholder: "\uBBF8\uC785\uB825 \uC2DC \uC775\uBA85", style: sDI })),
+                            React.createElement(DFld, { label: "\uD559\uB144\u00B7\uBC18 (\uC120\uD0DD)" },
+                                React.createElement("input", { value: prGr, onChange: e => setPrGr(e.target.value), maxLength: 10, placeholder: "\uC608) 2\uD559\uB144 3\uBC18", style: sDI }))),
+                        React.createElement(DFld, { label: "\uC81C\uBAA9" },
+                            React.createElement("input", { value: prTtl, onChange: e => setPrTtl(e.target.value), maxLength: 60, placeholder: "\uC81C\uC548 \uB0B4\uC6A9\uC744 \uD55C \uC904\uB85C \uC694\uC57D\uD574\uC8FC\uC138\uC694", style: sDI })),
+                        React.createElement(DFld, { label: "\uB0B4\uC6A9" },
+                            React.createElement("textarea", { value: prCnt, onChange: e => setPrCnt(e.target.value), maxLength: 500, rows: 5, placeholder: "\uAD6C\uCCB4\uC801\uC778 \uB0B4\uC6A9\uC744 \uC790\uC720\uB86D\uAC8C \uC801\uC5B4\uC8FC\uC138\uC694.", style: Object.assign(Object.assign({}, sDI), { resize: "none" }) }),
+                            React.createElement("div", { style: { fontSize: ".62rem", color: "rgba(255,255,255,.25)", textAlign: "right" } },
+                                prCnt.length,
+                                "/500")),
+                        React.createElement("button", { onClick: opProposal, style: { background: "#00e5a0", color: "#0d0d0d", border: "none", borderRadius: 6, fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".88rem", fontWeight: 900, padding: ".9rem", cursor: "pointer" } }, "\uC81C\uC548 \uB4F1\uB85D\uD558\uAE30 \u2192")))),
+            React.createElement("section", { id: "s-ptbl", style: { padding: "4rem 3rem", background: "#ede8dc" } },
+                React.createElement(SecHd, { tag: "Community Board", title: "\uC81C\uC548 \uD604\uD669" }),
+                allProps.length === 0 ? React.createElement(EmptyBox, null, "\uC544\uC9C1 \uC811\uC218\uB41C \uC81C\uC548\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") :
+                    allProps.map((p, i) => {
+                        const c = gc(p.target);
+                        const s = ST[p.status] || ST["검토중"];
+                        return (React.createElement("div", { key: p.id, className: "rh", onClick: () => { setMPay(p); setModal("propD"); }, style: { display: "grid", gridTemplateColumns: "60px 1fr 120px 85px 75px", alignItems: "center", gap: "1rem", padding: ".9rem 0", borderBottom: "1px solid rgba(13,13,13,.1)", borderTop: i === 0 ? "1px solid rgba(13,13,13,.1)" : "none", cursor: "pointer" } },
+                            React.createElement("div", { style: { fontSize: ".68rem", fontWeight: 700, color: "#888" } },
+                                "#",
+                                String(i + 1).padStart(3, "0")),
+                            React.createElement("div", null,
+                                React.createElement("div", { style: { fontSize: ".82rem", fontWeight: 500 } }, p.title),
+                                React.createElement("div", { style: { fontSize: ".65rem", color: "#888", marginTop: ".1rem" } }, p.category)),
+                            React.createElement("div", { style: { fontSize: ".66rem", fontWeight: 700, padding: ".18rem .55rem", borderRadius: 4, textAlign: "center", background: c.bd, color: c.bt, whiteSpace: "nowrap" } }, c.n),
+                            React.createElement("div", { style: { fontSize: ".68rem", fontWeight: 700, display: "flex", alignItems: "center", gap: ".3rem" } },
+                                React.createElement("div", { style: { width: 6, height: 6, borderRadius: "50%", background: s.dot } }),
+                                p.status),
+                            React.createElement("div", { style: { fontSize: ".65rem", color: "#888", textAlign: "right" } }, p.date)));
+                    })),
+            React.createElement("footer", { style: { background: "#0d0d0d", color: "rgba(255,255,255,.35)", padding: "2rem 3rem", display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: ".72rem" } },
+                React.createElement("div", { style: { fontFamily: "'Bebas Neue',sans-serif", fontSize: "1.4rem", color: "rgba(255,255,255,.2)" } }, "MADANG"),
+                React.createElement("div", null, "\uB9C8\uB2F9 \uD559\uC0DD\uC790\uCE58\uD68C \uD3EC\uD138 \u00B7 \uD559\uC0DD\uB4E4\uC774 \uC9C1\uC811 \uB9CC\uB4DC\uB294 \uD559\uAD50"),
+                React.createElement("div", { style: { display: "flex", alignItems: "center", gap: ".4rem" } },
+                    React.createElement("div", { style: { width: 6, height: 6, borderRadius: "50%", background: syncColor } }),
+                    React.createElement("span", null, sync === "ok" ? "실시간 동기화 중" : sync === "err" ? "오류" : "연결 중...")))),
+        page === "calendar" && React.createElement(CalPage, { allEvents: allEvents, upcoming: upcoming }),
+        page === "council" && councilKey && React.createElement(CouncilPage, { councilKey: councilKey, data: data, allActs: allActs, allProps: allProps, allNotice: allNotice, allEvents: allEvents, onOpenAct: a => { setMPay(a); setModal("actD"); }, onLike: opLike, onBack: () => setPage("home") }),
+        page === "dashboard" && auth && React.createElement(DashPage, { auth: auth, data: data, persist: persist, "toast$": toast$, onLogout: handleLogout }),
+        modal === "login" && React.createElement(LoginModal, { data: data, onLogin: handleLogin, onClose: () => setModal(null) }),
+        modal === "actD" && mPay && React.createElement(Ov, { onClose: () => setModal(null), wide: true }, (() => {
+            const a = mPay, c = gc(a.council);
+            return React.createElement(React.Fragment, null,
+                React.createElement("div", { style: { height: 145, borderRadius: 8, background: c.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "2.8rem", marginBottom: "1.1rem" } }, c.e),
+                React.createElement("div", { style: { fontSize: ".66rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#888", marginBottom: ".38rem" } },
+                    c.n,
+                    " \u00B7 ",
+                    a.type),
+                React.createElement("div", { style: { fontSize: "1.2rem", fontWeight: 900, marginBottom: ".55rem", lineHeight: 1.4 } }, a.title),
+                React.createElement("div", { style: { fontSize: ".68rem", color: "#888", marginBottom: ".9rem" } }, a.date),
+                React.createElement("div", { style: { fontSize: ".83rem", lineHeight: 1.9, color: "#444", whiteSpace: "pre-wrap" } }, a.content),
+                a.reply && React.createElement("div", { style: { marginTop: "1.3rem", padding: ".9rem 1.1rem", background: "#e6fff7", borderRadius: 8, borderLeft: "3px solid #00e5a0" } },
+                    React.createElement("div", { style: { fontSize: ".6rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#888", marginBottom: ".4rem" } }, "\uC790\uCE58\uD68C \uB2F5\uBCC0"),
+                    React.createElement("div", { style: { fontSize: ".8rem", lineHeight: 1.7 } }, a.reply)));
+        })()),
+        modal === "propD" && mPay && React.createElement(Ov, { onClose: () => setModal(null), wide: true }, (() => {
+            const p = mPay, c = gc(p.target), s = ST[p.status] || ST["검토중"];
+            return React.createElement(React.Fragment, null,
+                React.createElement("div", { style: { display: "flex", alignItems: "center", gap: ".6rem", marginBottom: ".9rem" } },
+                    React.createElement("span", { style: { fontSize: ".66rem", fontWeight: 700, padding: ".18rem .6rem", borderRadius: 4, background: c.bd, color: c.bt } }, c.n),
+                    React.createElement("span", { style: { fontSize: ".68rem", fontWeight: 700, display: "flex", alignItems: "center", gap: ".3rem" } },
+                        React.createElement("span", { style: { width: 6, height: 6, borderRadius: "50%", background: s.dot, display: "inline-block" } }),
+                        p.status)),
+                React.createElement("div", { style: { fontSize: "1.2rem", fontWeight: 900, marginBottom: ".55rem", lineHeight: 1.4 } }, p.title),
+                React.createElement("div", { style: { fontSize: ".68rem", color: "#888", marginBottom: ".9rem" } },
+                    p.date,
+                    " \u00B7 ",
+                    p.category),
+                React.createElement("div", { style: { fontSize: ".83rem", lineHeight: 1.9, color: "#444", marginBottom: "1rem", whiteSpace: "pre-wrap" } }, p.content),
+                p.reply ? React.createElement("div", { style: { padding: ".9rem 1.1rem", background: "#e6fff7", borderRadius: 8, borderLeft: "3px solid #00e5a0" } },
+                    React.createElement("div", { style: { fontSize: ".6rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "#888", marginBottom: ".4rem" } }, "\uC790\uCE58\uD68C \uB2F5\uBCC0"),
+                    React.createElement("div", { style: { fontSize: ".8rem", lineHeight: 1.7 } }, p.reply))
+                    : React.createElement("div", { style: { padding: ".75rem", background: "#f5f5f5", borderRadius: 6, fontSize: ".76rem", color: "#888" } }, "\uC544\uC9C1 \uB2F5\uBCC0\uC774 \uB4F1\uB85D\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4."));
+        })()),
+        toast && React.createElement("div", { className: "tal", style: { position: "fixed", bottom: "2rem", right: "2rem", zIndex: 999, background: "#0d0d0d", color: "#fff", padding: ".9rem 1.4rem", borderRadius: 8, fontSize: ".8rem", fontWeight: 500, display: "flex", alignItems: "center", gap: ".65rem", maxWidth: 300 } },
+            React.createElement("span", null, toast.icon),
+            React.createElement("span", null, toast.msg)));
+}
+const nst = { background: "none", border: "none", cursor: "pointer", color: "rgba(255,255,255,.5)", fontFamily: "'Noto Sans KR',sans-serif", fontSize: ".78rem", fontWeight: 500, padding: "0 .9rem", height: 54, whiteSpace: "nowrap" };
+const rootEl = document.getElementById("root");
+rootEl.dataset.loaded = "true";
+ReactDOM.createRoot(rootEl).render(React.createElement(App, null));
+
+</script>
+</body>
+</html>
